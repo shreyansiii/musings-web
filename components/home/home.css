@@ -2325,3 +2325,51 @@ html, body { overflow-x: clip; }
 @media (max-width: 767px) {
   .mz-map-thumb { width: 6rem !important; min-width: 6rem !important; }
 }
+
+/* ===== v37: pagination on one line ===== */
+.mz-pg { flex-wrap: nowrap !important; gap: 0.35rem; }
+@media (max-width: 639px) {
+  .mz-pg { margin-top: 3.5rem; gap: 0.3rem; }
+  .mz-pg-num, .mz-pg-btn {
+    min-width: 2.3rem; height: 2.3rem; font-size: 0.85rem;
+    letter-spacing: 0.02em; flex: none; white-space: nowrap;
+  }
+  .mz-pg-btn { padding: 0 0.75rem; }
+}
+
+/* ===== v38: mobile filters on one row, full-width dropdown panels ===== */
+@media (max-width: 639px) {
+  nav[aria-label="Filters"] {
+    position: relative;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    gap: 0.4rem !important;
+    column-gap: 0.4rem !important;
+    padding: 0 0.25rem;
+  }
+  nav[aria-label="Filters"] .mz-fd-all,
+  nav[aria-label="Filters"] .mz-fd-k,
+  nav[aria-label="Filters"] .mz-fd-v {
+    font-size: 0.78rem !important;
+    letter-spacing: 0.06em !important;
+  }
+  nav[aria-label="Filters"] .mz-fd-btn { gap: 0.3rem !important; padding-left: 0.1rem; padding-right: 0.1rem; }
+  nav[aria-label="Filters"] .mz-fd-v {
+    max-width: 4.2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  /* panels anchor to the whole filter row, not to their button */
+  nav[aria-label="Filters"] > div { position: static !important; }
+  nav[aria-label="Filters"] > div > div[aria-hidden] {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100%;
+  }
+  nav[aria-label="Filters"] > div > div[aria-hidden] > .mz-panel {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+}

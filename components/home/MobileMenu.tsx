@@ -51,7 +51,7 @@ export default function MobileMenu() {
         >
           <path d="M1 1h14M1 9h9" />
         </svg>
-        Menu
+        <span className="sr-only">Menu</span>
       </button>
       {open && (
         <div className="mz-panel absolute left-0 top-full mt-3 w-64 rounded-2xl px-5 py-3 z-50">

@@ -7,6 +7,7 @@ import { piecesFor, seriesOf } from "@/lib/series";
 import SeriesMenu, { SeriesPart } from "@/components/SeriesMenu";
 import { notFound } from "next/navigation";
 import PieceBody from "@/components/PieceBody";
+import PieceMobileMenu from "@/components/PieceMobileMenu";
 
 const clamp = (n: number): React.CSSProperties => ({
   display: "-webkit-box",
@@ -217,7 +218,7 @@ export default async function PiecePage({
           borderBottom: "1px solid var(--border)",
         }}
       >
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 min-h-16 py-2 hidden sm:flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-3">
             <Link href="/" className="piece-pill">
               &larr; Home
@@ -241,6 +242,7 @@ export default async function PiecePage({
             </Link>
           </div>
         </div>
+        <PieceMobileMenu parts={seriesParts} currentSlug={piece.slug} />
       </header>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 relative overflow-x-clip">

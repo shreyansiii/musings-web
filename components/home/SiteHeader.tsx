@@ -58,7 +58,7 @@ export default function SiteHeader({ onSubscribe }: { onSubscribe: () => void })
               pointerEvents: pos === 2 ? "auto" : "none",
             }}
           >
-            <Wordmark variant="inline" className={`${titleFont.className} text-[11px] min-[380px]:text-[13px] min-[480px]:text-base sm:text-xl lg:text-2xl tracking-[0.02em]`} />
+            <span className="sm:hidden"><Wordmark variant="stacked" className={`${titleFont.className} text-[11px] tracking-[0.02em]`} /></span><span className="hidden sm:inline"><Wordmark variant="inline" className={`${titleFont.className} text-xl lg:text-2xl tracking-[0.02em]`} /></span>
           </Link>
         </div>
 
