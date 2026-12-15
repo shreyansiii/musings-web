@@ -1,0 +1,180 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+
+type Kind = "panel" | "pill";
+type P = { x: number; y: number };
+
+function rng(seed: number) {
+  let s = Math.imul(seed + 1, 2654435761) >>> 0 || 1;
+  return () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+// points around a rounded rectangle (corner radii rx, ry), clockwise from the top edge
+function basePoints(w: number, h: number, m: number, rx: number, ry: number): P[] {
+  const L = m;
+  const T = m;
+  const R = w - m;
+  const B = h - m;
+  const pts: P[] = [];
+  const edge = (x1: number, y1: number, x2: number, y2: number) => {
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    const n = Math.max(1, Math.round(len / 28));
+    for (let i = 0; i < n; i++) {
+      pts.push({ x: x1 + ((x2 - x1) * i) / n, y: y1 + ((y2 - y1) * i) / n });
+    }
+  };
+  const arc = (cx: number, cy: number, a0: number, a1: number) => {
+    const n = 12;
+    for (let i = 0; i < n; i++) {
+      const a = a0 + ((a1 - a0) * i) / n;
+      pts.push({ x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a) });
+    }
+  };
+  edge(L + rx, T, R - rx, T);
+  arc(R - rx, T + ry, -Math.PI / 2, 0);
+  edge(R, T + ry, R, B - ry);
+  arc(R - rx, B - ry, 0, Math.PI / 2);
+  edge(R - rx, B, L + rx, B);
+  arc(L + rx, B - ry, Math.PI / 2, Math.PI);
+  edge(L, B - ry, L, T + ry);
+  arc(L + rx, T + ry, Math.PI, (3 * Math.PI) / 2);
+  return pts;
+}
+
+// smooth curve through the points (Catmull-Rom turned into Bezier curves)
+function smooth(pts: P[]): string {
+  let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const c1x = p1.x + (p2.x - p0.x) / 6;
+    const c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = p2.x - (p3.x - p1.x) / 6;
+    const c2y = p2.y - (p3.y - p1.y) / 6;
+    d += `C${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
+
+// One pen stroke around the box: gentle waves, and a small overshoot where the
+// pen finishes, like a shape drawn by hand.
+function outlinePath(w: number, h: number, kind: Kind, seed: number): string {
+  const m = kind === "panel" ? 6 : 4;
+  const amp = kind === "panel" ? 4.2 : 1.3;
+  const rx = kind === "panel" ? w / 2 - m : (h - 2 * m) / 2;
+  const ry = kind === "panel" ? Math.min(104, (h - 2 * m) / 2) : (h - 2 * m) / 2;
+
+  const raw = basePoints(w, h, m, rx, ry);
+  const base = raw.filter(
+    (p, i) => i === 0 || Math.hypot(p.x - raw[i - 1].x, p.y - raw[i - 1].y) > 0.5
+  );
+  const n = base.length;
+
+  const rand = rng(seed);
+  const p1 = rand() * Math.PI * 2;
+  const p2 = rand() * Math.PI * 2;
+  const f1 = 1.6 + rand() * 0.8;
+  const f2 = 4 + rand() * 1.5;
+
+  const wobble = (u: number) =>
+    amp *
+    (0.62 * Math.sin(Math.PI * 2 * f1 * u + p1) + 0.38 * Math.sin(Math.PI * 2 * f2 * u + p2));
+
+  const normalAt = (i: number) => {
+    const a = base[(i - 1 + n) % n];
+    const b = base[(i + 1) % n];
+    const tx = b.x - a.x;
+    const ty = b.y - a.y;
+    const len = Math.hypot(tx, ty) || 1;
+    return { x: ty / len, y: -tx / len }; // outward
+  };
+
+  const extra = Math.min(7, Math.max(3, Math.round(n * 0.08)));
+  const pts: P[] = [];
+  for (let k = 0; k < n + extra; k++) {
+    const i = k % n;
+    const nrm = normalAt(i);
+    let off = wobble(k / n);
+    if (k >= n) off += (kind === "panel" ? 8 : 3.5) * ((k - n + 1) / extra);
+    pts.push({ x: base[i].x + nrm.x * off, y: base[i].y + nrm.y * off });
+  }
+  return smooth(pts);
+}
+
+// A smooth one-line hand-drawn outline that fills its (positioned) parent.
+// It draws itself the first time it scrolls into view.
+export default function HandOutline({
+  kind = "panel",
+  seed = 1,
+  fill = "#fff",
+  stroke = "var(--pink)",
+  strokeWidth = 3,
+}: {
+  kind?: Kind;
+  seed?: number;
+  fill?: string;
+  stroke?: string;
+  strokeWidth?: number;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const [seen, setSeen] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () =>
+      setSize((s) => {
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        return s && s.w === w && s.h === h ? s : { w, h };
+      });
+    measure();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    io.observe(el);
+    return () => {
+      ro?.disconnect();
+      io.disconnect();
+    };
+  }, []);
+
+  const d = useMemo(
+    () => (size && size.w > 40 && size.h > 20 ? outlinePath(size.w, size.h, kind, seed) : ""),
+    [size, kind, seed]
+  );
+
+  return (
+    <span ref={ref} className="mz-ho" data-in={seen ? "1" : ""} aria-hidden="true">
+      {size && d && (
+        <svg width={size.w} height={size.h} viewBox={`0 0 ${size.w} ${size.h}`}>
+          <path d={d} style={{ fill, stroke: "none" }} />
+          <path
+            className="mz-ho-line"
+            d={d}
+            pathLength={1}
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ stroke, strokeWidth }}
+          />
+        </svg>
+      )}
+    </span>
+  );
+}

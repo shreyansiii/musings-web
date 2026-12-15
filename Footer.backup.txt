@@ -1,0 +1,98 @@
+import Link from "next/link";
+
+// Site-wide footer. It is added once in app/layout.tsx, so it appears on every
+// page (home, articles, about, contact).
+export default function Footer() {
+  const year = new Date().getFullYear();
+
+  const label: React.CSSProperties = {
+    color: "rgba(255,255,255,0.5)",
+  };
+  const body: React.CSSProperties = {
+    color: "rgba(255,255,255,0.78)",
+  };
+
+  return (
+    <footer
+      className="mt-24 sm:mt-32"
+      style={{ background: "var(--ink)", color: "#fff" }}
+    >
+      <div style={{ height: 3, background: "var(--grad)" }} />
+
+      <div className="max-w-6xl mx-auto px-6 pt-16 pb-10">
+        <div className="grid gap-12 md:grid-cols-[1.5fr_1fr_1fr]">
+          <div>
+            <p className="font-block text-4xl sm:text-5xl tracking-[0.06em]">
+              MUSINGS
+            </p>
+            <p
+              className="font-accent text-2xl mt-1"
+              style={{ color: "var(--pink)" }}
+            >
+              by Shreyansi
+            </p>
+            <p
+              className="font-body text-sm sm:text-base mt-5 max-w-sm leading-relaxed"
+              style={body}
+            >
+              An Independent Multimedia Magazine for unique creative perspectives from around the world. Exploring and celebrating wired, weird &amp; flawed beauty.
+            </p>
+          </div>
+
+          <nav aria-label="Footer">
+            <p
+              className="font-display text-[0.7rem] tracking-[0.3em] uppercase mb-4"
+              style={label}
+            >
+              Explore
+            </p>
+            <ul className="font-body text-base flex flex-col gap-2.5" style={body}>
+              <li>
+                <Link href="/" className="hover:text-white transition-colors">
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className="hover:text-white transition-colors">
+                  About
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-white transition-colors">
+                  Contact
+                </Link>
+              </li>
+            </ul>
+          </nav>
+
+          <div>
+            <p
+              className="font-display text-[0.7rem] tracking-[0.3em] uppercase mb-4"
+              style={label}
+            >
+              Covering
+            </p>
+            <ul className="font-body text-base flex flex-col gap-2.5" style={body}>
+              <li>Fashion</li>
+              <li>Street culture</li>
+              <li>Music</li>
+              <li>Spirituality</li>
+              <li>Sports &amp; fitness</li>
+            </ul>
+          </div>
+        </div>
+
+        <div
+          className="mt-14 pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm font-body"
+          style={{
+            borderTop: "1px solid rgba(255,255,255,0.14)",
+            color: "rgba(255,255,255,0.5)",
+          }}
+        >
+          <p>© {year} Musings by Shreyansi. All rights reserved.</p>
+          <p>An independent magazine.</p>
+        </div>
+      </div>
+    </footer>
+  );
+}

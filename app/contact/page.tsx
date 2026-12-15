@@ -45,16 +45,12 @@ export default function ContactPage() {
       <div className="fixed top-3 right-3 sm:top-5 sm:right-6 z-50 flex items-center gap-1.5 sm:gap-4">
         <Link
           href="/"
-          className="font-display text-xs sm:text-base tracking-wide px-3 py-1.5 sm:px-6 sm:py-3 rounded-full border-2 border-white bg-white text-black shadow-md transition hover:bg-black hover:text-white whitespace-nowrap"
-        >
-          HOME
-        </Link>
+          className="mz-solid text-[10px] min-[380px]:text-xs sm:text-sm px-2.5 min-[380px]:px-3 sm:px-5 py-1.5 min-[380px]:py-2 sm:py-2.5 rounded-full whitespace-nowrap"
+        >Home</Link>
         <Link
           href="/about"
-          className="font-display text-xs sm:text-base tracking-wide px-3 py-1.5 sm:px-6 sm:py-3 rounded-full border-2 border-white bg-black text-white shadow-md transition hover:bg-white hover:text-black whitespace-nowrap"
-        >
-          ABOUT
-        </Link>
+          className="mz-solid text-[10px] min-[380px]:text-xs sm:text-sm px-2.5 min-[380px]:px-3 sm:px-5 py-1.5 min-[380px]:py-2 sm:py-2.5 rounded-full whitespace-nowrap"
+        >About</Link>
       </div>
 
       <h1
@@ -216,13 +212,13 @@ export default function ContactPage() {
 //       <div className="fixed top-3 right-3 sm:top-5 sm:right-6 z-50 flex items-center gap-1.5 sm:gap-4">
 //         <Link
 //           href="/"
-//           className="font-display text-xs sm:text-base tracking-wide px-3 py-1.5 sm:px-6 sm:py-3 rounded-full border-2 border-black bg-white text-black shadow-md transition hover:bg-black hover:text-white whitespace-nowrap"
+//           className="font-display text-sm sm:text-base tracking-wide px-3 py-1.5 sm:px-6 sm:py-3 rounded-full border-2 border-black bg-white text-black shadow-md transition hover:bg-black hover:text-white whitespace-nowrap"
 //         >
 //           HOME
 //         </Link>
 //         <Link
 //           href="/about"
-//           className="font-display text-xs sm:text-base tracking-wide px-3 py-1.5 sm:px-6 sm:py-3 rounded-full border-2 border-black bg-black text-white shadow-md transition hover:bg-white hover:text-black whitespace-nowrap"
+//           className="font-display text-sm sm:text-base tracking-wide px-3 py-1.5 sm:px-6 sm:py-3 rounded-full border-2 border-black bg-black text-white shadow-md transition hover:bg-white hover:text-black whitespace-nowrap"
 //         >
 //           ABOUT
 //         </Link>

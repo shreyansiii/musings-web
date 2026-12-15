@@ -11,13 +11,13 @@ export default function PrivacyPage() {
       <div className="fixed top-3 right-3 sm:top-5 sm:right-6 z-50 flex items-center gap-1.5 sm:gap-4">
         <Link
           href="/"
-          className="font-display text-xs sm:text-base tracking-wide px-3 py-1.5 sm:px-6 sm:py-3 rounded-full border-2 border-white bg-white text-black shadow-md transition hover:bg-black hover:text-white whitespace-nowrap"
+          className="font-display text-sm sm:text-base tracking-wide px-3 py-1.5 sm:px-6 sm:py-3 rounded-full border-2 border-white bg-white text-black shadow-md transition hover:bg-black hover:text-white whitespace-nowrap"
         >
           HOME
         </Link>
         <Link
           href="/contact"
-          className="font-display text-xs sm:text-base tracking-wide px-3 py-1.5 sm:px-6 sm:py-3 rounded-full border-2 border-white bg-black text-white shadow-md transition hover:bg-white hover:text-black whitespace-nowrap"
+          className="font-display text-sm sm:text-base tracking-wide px-3 py-1.5 sm:px-6 sm:py-3 rounded-full border-2 border-white bg-black text-white shadow-md transition hover:bg-white hover:text-black whitespace-nowrap"
         >
           CONTACT
         </Link>

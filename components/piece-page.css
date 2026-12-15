@@ -1,0 +1,37 @@
+/* article page only: Home / About / Contact use the same hand-drawn gradient pill as every button, green on hover */
+body[data-piece="1"] a[href="/"]:not(footer *),
+body[data-piece="1"] a[href="/about"]:not(footer *),
+body[data-piece="1"] a[href="/contact"]:not(footer *) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.6rem;
+  padding: 0 1.4rem;
+  border: 2px solid #000 !important;
+  border-radius: var(--mz-hand, 26px 12px 24px 14px / 14px 24px 12px 26px) !important;
+  background: linear-gradient(100deg, var(--pink), var(--blue, #0000cd)) !important;
+  color: #fff !important;
+  font-size: 1rem;
+  text-decoration: none;
+  box-shadow: 3px 3px 0 #000 !important;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+body[data-piece="1"] a[href="/"]:not(footer *):hover,
+body[data-piece="1"] a[href="/about"]:not(footer *):hover,
+body[data-piece="1"] a[href="/contact"]:not(footer *):hover {
+  background: var(--mz-green, #00ff00) !important;
+  color: #000 !important;
+  transform: translate(-1px, -2px) rotate(-1deg);
+}
+
+/* the two pills above the title: genre = our blue, content type = our green */
+[data-pill="genre"] {
+  background: var(--blue, #0000cd) !important;
+  color: #fff !important;
+  border-color: #000 !important;
+}
+[data-pill="type"] {
+  background: var(--mz-green, #00ff00) !important;
+  color: #000 !important;
+  border-color: #000 !important;
+}

@@ -1,0 +1,286 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  getGenres,
+  getContentPieces,
+  searchContentPieces,
+  Genre,
+  ContentPiece,
+} from "@/lib/api";
+import { genreColor } from "@/lib/genreColor";
+import SeriesSection from "@/components/SeriesSection";
+import Splash from "@/components/home/Splash";
+import SiteHeader from "@/components/home/SiteHeader";
+import Masthead from "@/components/home/Masthead";
+import GenreWheel from "@/components/home/GenreWheel";
+import MuseGrid from "@/components/home/MuseGrid";
+import SubscribeModal from "@/components/home/SubscribeModal";
+import type { FilterOption, FallItem } from "@/lib/homeData";
+import "@/components/home/home.css";
+
+export default function HomePage() {
+  const [genres, setGenres] = useState<Genre[]>([]);
+  const [pieces, setPieces] = useState<ContentPiece[]>([]);
+  // full unfiltered feed, used by the series carousel
+  const [allPieces, setAllPieces] = useState<ContentPiece[]>([]);
+  const allRef = useRef<ContentPiece[]>([]);
+  const [activeGenre, setActiveGenre] = useState<string | null>(null);
+  const [contentTypes, setContentTypes] = useState<string[]>([]);
+  const [activeType, setActiveType] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showSubscribe, setShowSubscribe] = useState(false);
+
+  // Splash: plays once per browser tab session. Add ?splash to the URL to
+  // replay it any time. `ready` starts the masthead's slow reveal, which is
+  // timed to begin just as the splash sheet starts sliding away.
+  const [showSplash, setShowSplash] = useState(true);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let seen = false;
+    try {
+      const force = new URLSearchParams(window.location.search).has("splash");
+      seen = !force && !!sessionStorage.getItem("musings-splash");
+    } catch {
+      /* private mode: just play it */
+    }
+    if (seen) {
+      setShowSplash(false);
+      setReady(true);
+      return;
+    }
+    const t = setTimeout(() => setReady(true), 5400);
+    return () => clearTimeout(t);
+  }, []);
+  const finishSplash = () => {
+    setShowSplash(false);
+    setReady(true);
+    try {
+      sessionStorage.setItem("musings-splash", "1");
+    } catch {
+      /* ignore */
+    }
+  };
+
+  // Month + year in the masthead (set after load so it never mismatches)
+  const [issueDate, setIssueDate] = useState("");
+  useEffect(() => {
+    setIssueDate(
+      new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })
+    );
+  }, []);
+
+  useEffect(() => {
+    getGenres()
+      .then(setGenres)
+      .catch(() => setError("Could not load genres. Is the backend awake?"));
+  }, []);
+
+  // Content types + the full feed, once.
+  useEffect(() => {
+    getContentPieces()
+      .then((all) => {
+        setContentTypes(Array.from(new Set(all.map((p) => p.content_type))));
+        allRef.current = all;
+        setAllPieces(all);
+      })
+      .catch(() => {
+        /* the main fetch below already shows an error if the backend is down */
+      });
+  }, []);
+
+  // Debounced, race-condition-safe search / genre fetch.
+  useEffect(() => {
+    // No search and no genre: reuse the feed we already have.
+    if (!searchQuery.trim() && !activeGenre && allRef.current.length > 0) {
+      setError(null);
+      setPieces(allRef.current);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    let cancelled = false;
+
+    const timeoutId = setTimeout(() => {
+      if (searchQuery.trim()) {
+        searchContentPieces(searchQuery.trim())
+          .then((data) => {
+            if (cancelled) return;
+            setError(null);
+            setPieces(data);
+            setLoading(false);
+          })
+          .catch(() => {
+            if (cancelled) return;
+            setError("Search failed. Is the backend awake?");
+            setLoading(false);
+          });
+        return;
+      }
+      getContentPieces(activeGenre ?? undefined)
+        .then((data) => {
+          if (cancelled) return;
+          setError(null);
+          setPieces(data);
+          setLoading(false);
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          console.error("content fetch failed:", err);
+          setError("Could not load content. Is the backend awake?");
+          setLoading(false);
+        });
+    }, 300);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeoutId);
+    };
+  }, [activeGenre, searchQuery, allPieces]);
+
+  // Content type filter on top of whatever the genre/search fetch returned.
+  const visiblePieces = useMemo(
+    () => (activeType ? pieces.filter((p) => p.content_type === activeType) : pieces),
+    [pieces, activeType]
+  );
+
+  const genreOptions: FilterOption[] = [
+    { key: null, label: "All" },
+    ...genres.map((g) => ({ key: g.slug, label: g.name })),
+  ];
+  const typeOptions: FilterOption[] =
+    contentTypes.length > 1
+      ? [{ key: null, label: "All" }, ...contentTypes.map((t) => ({ key: t, label: t }))]
+      : [];
+
+  // Snippets that flow down the sides of the masthead (real titles/subtitles)
+  const fallLines = useMemo(() => {
+    const out: FallItem[] = [];
+    allPieces.slice(0, 12).forEach((p) => {
+      out.push({ k: "title", t: p.title });
+      out.push({ k: "genre", t: p.genre.name, c: genreColor(p.genre.slug) });
+      if (p.subtitle) out.push({ k: "sub", t: p.subtitle });
+    });
+    return out;
+  }, [allPieces]);
+
+  // What the list below is called
+  const showSeries = !searchQuery.trim() && !activeGenre && !activeType;
+  const activeGenreName = genres.find((g) => g.slug === activeGenre)?.name;
+  const listTitle = searchQuery.trim()
+    ? "SEARCH RESULTS"
+    : activeGenreName || activeType
+    ? [activeGenreName, activeType].filter(Boolean).join(" \u00B7 ").toUpperCase()
+    : "ALL MUSES";
+  const listCount = visiblePieces.length;
+
+  return (
+    <>
+      {showSplash && <Splash onSkip={() => setReady(true)} onDone={finishSplash} />}
+
+      <SiteHeader onSubscribe={() => setShowSubscribe(true)} />
+
+      <main className={ready ? "mz-ready" : ""}>
+        <Masthead issueDate={issueDate} fallLines={fallLines} />
+
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-8">
+          {/* ---------------- filters ---------------- */}
+          <div className="mb-8 sm:mb-10">
+            <GenreWheel
+              options={genreOptions}
+              active={activeGenre}
+              onSelect={setActiveGenre}
+            />
+
+            {typeOptions.length > 0 && (
+              <nav
+                aria-label="Content types"
+                className="max-w-3xl mx-auto flex flex-wrap items-center justify-center gap-x-5 gap-y-1 pt-4"
+              >
+                <span className="font-accent text-base" style={{ color: "var(--text-muted)" }}>
+                  show
+                </span>
+                {typeOptions.map((opt) => (
+                  <button
+                    key={opt.key ?? "all"}
+                    className="mz-navlink"
+                    data-on={opt.key === activeType}
+                    onClick={() => setActiveType(opt.key)}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </nav>
+            )}
+          </div>
+
+          {/* ---------------- search ---------------- */}
+          <div className="w-full max-w-md mx-auto mb-14 sm:mb-20 relative">
+            <svg
+              className="absolute left-5 top-1/2 -translate-y-1/2 pointer-events-none"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="var(--text-muted)"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+            <input
+              type="text"
+              aria-label="Search articles, poems and more"
+              placeholder="Search articles, poems and more"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full font-body text-base pl-12 pr-5 py-3 rounded-full outline-none"
+            />
+          </div>
+
+          {error && <p className="text-red-500 mb-6 text-center px-4">{error}</p>}
+
+          {/* ---------------- series carousel ---------------- */}
+          {showSeries && <SeriesSection pieces={allPieces} />}
+
+          {/* ---------------- all muses ---------------- */}
+          <div className="text-center mb-10 sm:mb-14">
+            <h2 className="font-block text-3xl sm:text-5xl tracking-[0.06em]">{listTitle}</h2>
+            <div className="mz-rule mx-auto mt-4" />
+            {!loading && (
+              <p
+                className="font-accent text-lg sm:text-xl mt-4"
+                style={{ color: "var(--text-muted)" }}
+              >
+                {listCount} {listCount === 1 ? "muse" : "muses"}
+                {showSeries ? ", newest first" : ""}
+              </p>
+            )}
+          </div>
+
+          {loading ? (
+            <p className="font-accent text-2xl text-center" style={{ color: "var(--text-muted)" }}>
+              loading&hellip;
+            </p>
+          ) : visiblePieces.length === 0 ? (
+            <p
+              className="font-accent text-2xl text-center px-4"
+              style={{ color: "var(--text-muted)" }}
+            >
+              nothing published here yet.
+            </p>
+          ) : (
+            <MuseGrid pieces={visiblePieces} />
+          )}
+        </div>
+      </main>
+
+      <SubscribeModal open={showSubscribe} onClose={() => setShowSubscribe(false)} />
+    </>
+  );
+}

@@ -1,0 +1,59 @@
+import Link from "next/link";
+import "./footer.css";
+import { titleFont } from "@/lib/titleFont";
+
+const EXPLORE = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+];
+
+const COVERING = ["Visual Arts"];
+
+export function Footer() {
+  return (
+    <footer className="mz-ft">
+      <div className="mz-ft-in">
+        <div className="mz-ft-grid">
+          <div>
+            <p className={`${titleFont.className} mz-ft-wm`}>MUSINGS</p>
+            <p className={`${titleFont.className} mz-ft-by`}>BY SHREYANSI</p>
+            <p className="mz-ft-about font-body">
+              An Independent Multimedia Magazine for unique creative perspectives from around the
+              world. Exploring and celebrating wired, weird &amp; flawed beauty.
+            </p>
+          </div>
+
+          <div>
+            <h4 className="mz-ft-h font-display">Explore</h4>
+            <ul className="mz-ft-list font-body">
+              {EXPLORE.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href}>{l.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="mz-ft-h font-display">Covering</h4>
+            <ul className="mz-ft-list font-body">
+              {COVERING.map((t) => (
+                <li key={t}>
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="mz-ft-bar font-body">
+          <span>&copy; {new Date().getFullYear()} Musings By Shreyansi. All rights reserved.</span>
+          <span>An Indie Magazine.</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export default Footer;

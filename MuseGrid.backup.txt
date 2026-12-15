@@ -1,0 +1,214 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ContentPiece } from "@/lib/api";
+import { genreColor } from "@/lib/genreColor";
+import { lineClamp } from "@/lib/homeData";
+
+// Number of grid columns currently shown (1 / 2 / 3 / 4).
+function useColumns() {
+  const [columns, setColumns] = useState(4);
+  useEffect(() => {
+    const update = () => {
+      if (window.innerWidth < 640) setColumns(1);
+      else if (window.innerWidth < 1024) setColumns(2);
+      else if (window.innerWidth < 1280) setColumns(3);
+      else setColumns(4);
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  return columns;
+}
+
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+
+// Scroll animation. A row stays still while it is on screen. Once its top edge
+// passes the header the row starts to leave:
+//  - the first and last card of the row spin away (direction flips every row)
+//  - the central cards zoom out ONE BY ONE and settle down behind the next
+//    row, which slides over them on top
+// Scroll back up and it all reverses.
+// Runs only while scrolling, reads every position first and writes after, and
+// only touches cards that are leaving.
+function useScrollEffects(
+  cardRefs: React.MutableRefObject<(HTMLAnchorElement | null)[]>,
+  pieces: ContentPiece[],
+  columns: number
+) {
+  useEffect(() => {
+    const leaveFrom = 92; // px: a row starts leaving once its top passes this line (just under the header)
+
+    cardRefs.current.length = pieces.length;
+    let ticking = false;
+
+    const apply = () => {
+      ticking = false;
+      const els = cardRefs.current;
+      const first = els.find(Boolean);
+      const grid = first?.parentElement as HTMLElement | null | undefined;
+      if (!first || !grid) return;
+
+      // read everything first...
+      const gridTop = grid.getBoundingClientRect().top;
+      const gridOff = grid.offsetTop;
+      const geo = els.map((el) =>
+        el ? { top: gridTop + (el.offsetTop - gridOff), h: el.offsetHeight } : null
+      );
+
+      // ...then write
+      els.forEach((el, i) => {
+        const g = geo[i];
+        if (!el || !g) return;
+        const raw = (leaveFrom - g.top) / Math.max(220, g.h * 0.9);
+
+        if (raw <= 0) {
+          if (el.dataset.fx === "1") {
+            el.style.transform = "";
+            el.style.opacity = "";
+            el.style.pointerEvents = "";
+            el.style.willChange = "";
+            el.dataset.fx = "";
+          }
+          return;
+        }
+
+        const row = Math.floor(i / columns);
+        const col = i % columns;
+        const central = columns >= 3 ? col > 0 && col < columns - 1 : columns === 1;
+
+        el.dataset.fx = "1";
+        el.style.willChange = "transform, opacity";
+
+        if (central) {
+          // zoom out, one card after the other, sinking behind the next row
+          const order = columns === 1 ? 0 : col - 1;
+          const rp = clamp01(raw - order * 0.3);
+          const e = rp * rp * (3 - 2 * rp); // smooth start and end
+          el.style.transformOrigin = "center center";
+          el.style.transform = `translate3d(0, ${(e * g.h * 0.5).toFixed(1)}px, 0) scale(${(1 - e * 0.42).toFixed(3)})`;
+          el.style.opacity = (1 - e * 0.92).toFixed(3);
+          el.style.pointerEvents = e > 0.7 ? "none" : "auto";
+          return;
+        }
+
+        // first / last card of the row: the spin
+        const progress = Math.min(raw, 1) ** 1.5;
+        const rowIsOdd = row % 2 === 1;
+        let direction = 0;
+        if (columns > 1) {
+          const mid = (columns - 1) / 2;
+          if (col < mid) direction = rowIsOdd ? -1 : 1;
+          else if (col > mid) direction = rowIsOdd ? 1 : -1;
+        }
+        const scale = 1 - progress * 0.4;
+        const rotate = progress * 60 * direction;
+        const translateX = progress * 40 * direction;
+
+        el.style.transformOrigin = "center top";
+        el.style.transform = `translateX(${translateX.toFixed(1)}px) scale(${scale.toFixed(3)}) rotate(${rotate.toFixed(2)}deg)`;
+        el.style.opacity = (1 - progress * 0.95).toFixed(3);
+        el.style.pointerEvents = progress > 0.7 ? "none" : "auto";
+      });
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(apply);
+      }
+    };
+
+    apply();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [cardRefs, pieces, columns]);
+}
+
+export default function MuseGrid({ pieces }: { pieces: ContentPiece[] }) {
+  const cardRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const columns = useColumns();
+  useScrollEffects(cardRefs, pieces, columns);
+
+  return (
+    <div className="grid gap-x-8 gap-y-12 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 max-w-3xl xl:max-w-[68rem] mx-auto">
+      {pieces.map((piece, i) => {
+        const pubDate = (piece as unknown as { published_at?: string | null }).published_at;
+        return (
+          <Link
+            key={piece.id}
+            ref={(el) => {
+              cardRefs.current[i] = el;
+            }}
+            href={`/piece/${piece.slug}`}
+            className="mz-card group relative flex flex-col"
+            // later rows sit on top of earlier ones, so a new row slides over the cards zooming out
+            style={{ zIndex: Math.floor(i / columns) + 1 }}
+          >
+            <div className="mz-box">
+              <div
+                className="mz-card-img relative aspect-[4/3]"
+                style={{ background: "var(--border)" }}
+              >
+                {piece.cover_image && (
+                  <img
+                    src={piece.cover_image}
+                    alt={piece.title}
+                    loading="lazy"
+                    decoding="async"
+                    className="mz-photo w-full h-full object-cover"
+                  />
+                )}
+              </div>
+
+              <div className="flex flex-1 flex-col pt-4">
+                <div className="flex items-center gap-3 font-display text-[0.9rem] tracking-[0.14em] uppercase">
+                  <span style={{ color: genreColor(piece.genre.slug) }}>{piece.genre.name}</span>
+                  <span style={{ color: "var(--text-muted)" }}>{piece.content_type}</span>
+                </div>
+
+                <h3
+                  className="font-block text-[1.1rem] sm:text-[1.2rem] leading-tight mt-2.5 break-words"
+                  style={lineClamp(3)}
+                >
+                  {piece.title}
+                </h3>
+
+                {piece.subtitle && (
+                  <p
+                    className="font-slab text-[0.95rem] mt-2 leading-snug"
+                    style={{ ...lineClamp(2), color: "var(--text-muted)" }}
+                  >
+                    {piece.subtitle}
+                  </p>
+                )}
+
+                {/* pushed to the bottom, so every card's date + READ line up */}
+                <div className="mt-auto pt-4 flex items-center justify-between gap-3">
+                  <span className="font-body text-[0.9rem]" style={{ color: "var(--text-muted)" }}>
+                    {pubDate
+                      ? new Date(pubDate).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })
+                      : ""}
+                  </span>
+                  <span className="mz-read inline-flex items-center gap-2">
+                    Read <span className="mz-arrow" aria-hidden="true">&rarr;</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}

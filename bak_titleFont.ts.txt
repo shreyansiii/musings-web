@@ -1,0 +1,24 @@
+import { Bodoni_Moda, Londrina_Sketch, Sacramento } from "next/font/google";
+
+// Hand-drawn outlined caps for the MUSINGS title (closest free font to the
+// "Analog Volume" look).
+export const titleFont = Londrina_Sketch({
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// High-contrast serif for the big pink quote mark.
+export const quoteFont = Bodoni_Moda({
+  subsets: ["latin"],
+  axes: ["opsz"],
+  style: ["normal"],
+  display: "swap",
+});
+
+// Thin connected "one line" script for the tagline (like the "freedom" line).
+export const scriptFont = Sacramento({
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+});

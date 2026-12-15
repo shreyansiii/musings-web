@@ -1,0 +1,56 @@
+export type FilterOption = { key: string | null; label: string };
+export type FallItem = { k: "title" | "genre" | "sub"; t: string; c?: string };
+
+export const CITIES = [
+  "Mexico",
+  "Sydney",
+  "Bristol",
+  "Bharatpur (Chitwan)",
+  "Mumbai",
+  "Kolkata",
+  "Mirik ( Darjeeling )",
+  "Kathmandu",
+  "San Francisco",
+  "Lalitpur",
+];
+
+export const PEOPLE = [
+  "National Geographic",
+  "Amazon Prime",
+  "Netflix",
+  "POPxo",
+  "Jugaad Motion Pictures",
+  "Coke Studio Bharat",
+  "Myntra",
+  "Fujifilm",
+  "Astro Boyz Crew",
+];
+
+// "hello" in the places the magazine has been, each in its own type style
+// (non-English greetings written as unicode escapes so they paste safely)
+export const GREETINGS = [
+  { t: "hello", c: "font-accent text-xl" },
+  { t: "\u0928\u092E\u0938\u094D\u0924\u0947", c: "font-slab italic text-lg" },
+  { t: "hola", c: "font-display uppercase tracking-[0.2em] text-sm" },
+  { t: "\u09A8\u09AE\u09B8\u09CD\u0995\u09BE\u09B0", c: "font-body text-base" },
+  { t: "ciao", c: "font-accent text-xl" },
+  { t: "\u3053\u3093\u306B\u3061\u306F", c: "font-slab italic text-lg" },
+  { t: "bonjour", c: "font-display uppercase tracking-[0.2em] text-sm" },
+];
+
+// Words under the masthead, each in its own type style
+export const TAGLINE = [
+  { t: "Fashion", c: "font-accent text-3xl sm:text-4xl", pink: true },
+  { t: "Street culture", c: "font-block uppercase tracking-[0.08em] text-lg sm:text-2xl", pink: false },
+  { t: "Music", c: "font-slab italic text-2xl sm:text-3xl", pink: false },
+  { t: "Spirituality", c: "font-display uppercase tracking-[0.28em] text-base sm:text-xl", pink: false },
+  { t: "Visual arts", c: "font-accent text-3xl sm:text-4xl", pink: true },
+  { t: "Sports", c: "font-block uppercase tracking-[0.08em] text-lg sm:text-2xl", pink: false },
+];
+
+export const lineClamp = (n: number): React.CSSProperties => ({
+  display: "-webkit-box",
+  WebkitLineClamp: n,
+  WebkitBoxOrient: "vertical",
+  overflow: "hidden",
+});
