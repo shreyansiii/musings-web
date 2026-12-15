@@ -16,6 +16,23 @@ const clamp = (n: number): React.CSSProperties => ({
 });
 
 const pieceStyles = `
+  nav[aria-label="More articles"] { display: none !important; }
+  @media (max-width: 639px) {
+    header.piece-bar.piece-bar a.piece-pill,
+    header.piece-bar.piece-bar .piece-bar-series button {
+      font-size: 0.75rem !important;
+      padding: 0.45rem 0.8rem !important;
+      border-width: 1.5px !important;
+      box-shadow: 2px 2px 0 #000 !important;
+    }
+  }
+  .newspaper-body { overflow-wrap: anywhere; }
+  .newspaper-body img, .newspaper-body video,
+  .newspaper-body iframe, .newspaper-body embed { max-width: 100% !important; height: auto; }
+  .newspaper-body iframe { width: 100%; aspect-ratio: 16 / 9; }
+  .newspaper-body table { display: block; max-width: 100%; overflow-x: auto; }
+  .newspaper-body pre { max-width: 100%; overflow-x: auto; }
+
   /* Consistent Subscribe-style navigation typography */
   header.piece-bar a.piece-pill,
   header.piece-bar .piece-bar-series button {
@@ -200,7 +217,7 @@ export default async function PiecePage({
           borderBottom: "1px solid var(--border)",
         }}
       >
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-3">
             <Link href="/" className="piece-pill">
               &larr; Home
@@ -226,7 +243,7 @@ export default async function PiecePage({
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 relative">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 relative overflow-x-clip">
         {/* Three columns on big screens: previous | article | next.
             Below lg it is just the article, with previous/next underneath. */}
         <div className="lg:grid lg:grid-cols-[minmax(9rem,1fr)_minmax(0,48rem)_minmax(9rem,1fr)] lg:gap-4">
@@ -339,7 +356,7 @@ export default async function PiecePage({
                   </span>
                 </div>
 
-                <h1 className="mz-ink-text font-block text-3xl sm:text-5xl md:text-6xl leading-[1.12] sm:leading-[1.08] tracking-tight mt-5 sm:mt-6 break-words">
+                <h1 className="mz-ink-text font-block text-3xl sm:text-5xl md:text-6xl leading-[1.12] sm:leading-[1.08] tracking-tight mt-5 sm:mt-6 break-words [overflow-wrap:anywhere]">
                   {piece.title}
                 </h1>
 
@@ -375,7 +392,7 @@ export default async function PiecePage({
                           <img
                             src={media.file}
                             alt={media.caption}
-                            className="w-full"
+                            className="w-full h-auto"
                           />
                         )}
 
@@ -384,7 +401,7 @@ export default async function PiecePage({
                         )}
 
                         {media.kind === "video" && (
-                          <video controls src={media.file} className="w-full" />
+                          <video controls src={media.file} className="w-full h-auto" />
                         )}
 
                         {media.caption && (

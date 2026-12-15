@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef } from "react";
 
@@ -66,7 +66,7 @@ export default function HeroPhotos() {
   return (
     <div
       ref={wrapRef}
-      className="mx-auto mt-10 sm:mt-14 grid grid-cols-3 gap-3 sm:gap-6 max-w-lg sm:max-w-xl px-2"
+      className="mx-auto mt-10 sm:mt-14 grid grid-cols-3 gap-3 sm:gap-6 max-w-lg sm:max-w-xl px-2 pb-24 sm:pb-28"
     >
       {PHOTOS.map((p, i) => (
         // outer box: the arrival animation. inner box: the scroll movement.

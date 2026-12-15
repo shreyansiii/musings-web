@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -88,7 +88,7 @@ export default function SeriesMenu({
           setOpen((o) => (hoverOpened.current ? true : !o));
           hoverOpened.current = false;
         }}
-        className="mz-hand-btn flex items-center gap-2 px-5 py-2.5 whitespace-nowrap"
+        className="flex items-center gap-2 px-5 py-2.5 whitespace-nowrap rounded-full bg-black text-white border border-black hover:bg-white hover:text-black transition-colors duration-200"
       >
         Explore this series
         <svg
@@ -123,7 +123,7 @@ export default function SeriesMenu({
           className="w-[min(22rem,88vw)] rounded-3xl border-[3px] p-4 shadow-xl"
           style={{
             background: "var(--bg)",
-            borderColor: "var(--mz-green, #00ff00)",
+            borderColor: "var(--pink, #e8a0bf)",
             color: "var(--text)",
           }}
         >

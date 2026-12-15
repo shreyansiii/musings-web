@@ -2223,3 +2223,105 @@ footer :where(h1, h2, h3) { -webkit-text-stroke: 0.025em currentColor; }
   paint-order: stroke fill;
   pointer-events: none;
 }
+/* ===== v32: mobile fixes ===== */
+html, body { overflow-x: clip; }
+
+@media (max-width: 767px) {
+  /* tagline wraps instead of running off both sides */
+  .mz-tl { padding: 0 1rem; max-width: 100% !important; }
+  .mz-tl-text,
+  .mz-sp .mz-tl-text {
+    flex: 0 1 auto !important;
+    min-width: 0;
+    white-space: normal !important;
+    flex-wrap: wrap !important;
+    justify-content: center;
+    text-align: center;
+    max-width: 100% !important;
+    font-size: clamp(1.05rem, 5vw, 1.4rem) !important;
+  }
+
+  /* splash: CREATIVITY fits on one line */
+  .mz-sp-cre {
+    font-size: clamp(1.8rem, 10.5vw, 4rem) !important;
+    white-space: nowrap;
+    letter-spacing: 0 !important;
+  }
+}
+
+/* ===== v33: hot pick thumbnails show the whole image ===== */
+.mz-map-thumb { overflow: hidden; }
+.mz-map-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain !important;
+  object-position: center;
+}
+@media (max-width: 767px) {
+  .mz-map-thumb { aspect-ratio: 16 / 10; height: auto; }
+}
+
+/* ===== v34: hot pick thumbnails fit their image exactly, no grey ===== */
+.mz-map-thumb {
+  background: transparent !important;
+  aspect-ratio: auto !important;
+  height: auto !important;
+  align-self: flex-start;
+  overflow: hidden;
+  line-height: 0;
+}
+.mz-map-thumb img {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  object-fit: fill !important;
+}
+
+/* ===== v35: hot pick thumbnails, real size, no grey, no crop ===== */
+.mz-map-thumb {
+  display: block !important;
+  flex: 0 0 auto !important;
+  width: 7rem !important;
+  min-width: 7rem !important;
+  height: auto !important;
+  aspect-ratio: auto !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  align-self: center;
+  overflow: hidden;
+  line-height: 0;
+}
+.mz-map-thumb img {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  object-fit: fill !important;
+}
+@media (max-width: 767px) {
+  .mz-map-thumb { width: 6rem !important; min-width: 6rem !important; }
+}
+
+/* ===== v36: hot pick thumbnails, image back in flow ===== */
+.mz-map-thumb {
+  display: block !important;
+  width: 7rem !important;
+  min-width: 7rem !important;
+  height: auto !important;
+  aspect-ratio: auto !important;
+  background: transparent !important;
+  align-self: center;
+  overflow: hidden;
+  line-height: 0;
+}
+.mz-map-thumb img {
+  position: static !important;
+  inset: auto !important;
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  object-fit: fill !important;
+}
+@media (max-width: 767px) {
+  .mz-map-thumb { width: 6rem !important; min-width: 6rem !important; }
+}
