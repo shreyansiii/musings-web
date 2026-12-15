@@ -2373,3 +2373,50 @@ html, body { overflow-x: clip; }
     overflow-y: auto;
   }
 }
+
+/* ===== v39: pagination 2 rows, slim nav, filters ===== */
+@media (max-width: 639px) {
+  /* row 1: page numbers. row 2: Prev + Next */
+  .mz-pg { flex-wrap: wrap !important; justify-content: center; gap: 0.5rem 0.4rem !important; margin-top: 3.5rem; }
+  .mz-pg > .mz-pg-num, .mz-pg > .mz-pg-dots { order: 1; }
+  .mz-pg::after { content: ""; order: 2; flex-basis: 100%; height: 0; }
+  .mz-pg > .mz-pg-btn { order: 3; }
+  .mz-pg-num, .mz-pg-btn {
+    min-width: 2.1rem !important; height: 2.1rem !important;
+    font-size: 0.8rem !important; letter-spacing: 0.02em !important;
+  }
+  .mz-pg-btn { padding: 0 0.8rem !important; }
+}
+
+@media (max-width: 767px) {
+  /* header: hamburger icon only, less crowding */
+  .mz-nav button.mz-nl[aria-expanded] { font-size: 0 !important; gap: 0 !important; padding: 0.4rem 0.5rem !important; }
+  .mz-nav { gap: 0.4rem !important; }
+}
+
+@media (max-width: 639px) {
+  /* filters: one tight row, panels span the whole row */
+  nav[aria-label="Filters"] {
+    position: relative !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    gap: 0.3rem !important;
+    column-gap: 0.3rem !important;
+    padding: 0 0.5rem;
+  }
+  nav[aria-label="Filters"] .mz-fd-all,
+  nav[aria-label="Filters"] .mz-fd-k,
+  nav[aria-label="Filters"] .mz-fd-v { font-size: 0.7rem !important; letter-spacing: 0.04em !important; }
+  nav[aria-label="Filters"] .mz-fd-btn { gap: 0.25rem !important; padding-left: 0 !important; padding-right: 0 !important; }
+  nav[aria-label="Filters"] .mz-fd-v { max-width: 3.6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  nav[aria-label="Filters"] > div { position: static !important; }
+  nav[aria-label="Filters"] > div > div[aria-hidden] { left: 0 !important; right: 0 !important; width: 100% !important; }
+  nav[aria-label="Filters"] > div > div[aria-hidden] > .mz-panel {
+    min-width: 0 !important; width: 100% !important; max-width: 100% !important;
+    max-height: 60vh; overflow-y: auto;
+  }
+  /* type tiles: two per row, fitting the panel */
+  nav[aria-label="Filters"] .mz-tp { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 0.5rem !important; }
+  nav[aria-label="Filters"] .mz-tile-all { grid-column: 1 / -1; }
+  nav[aria-label="Filters"] .mz-tile { min-width: 0 !important; padding: 0.6rem !important; }
+}
