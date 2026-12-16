@@ -871,3 +871,10 @@ button[style*="background: var(--ink)"]:hover,
   color: #000 !important;
   transform: translate(-1px, -2px) rotate(-1deg);
 }
+
+/* scroll dim effect */
+.dim-overlay {
+  position: fixed; inset: 0; background: #000; opacity: 0;
+  pointer-events: none; z-index: 40; transition: opacity 0.9s ease;
+}
+#map-section { z-index: 50; }

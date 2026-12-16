@@ -1,3 +1,4 @@
+import DimController from "../components/DimController";
 import type { Metadata } from "next";
 import {
   Londrina_Solid,
@@ -61,7 +62,7 @@ export default function RootLayout({
       lang="en"
       className={`${display.variable} ${block.variable} ${script.variable} ${slab.variable} ${body.variable}`}
     >
-      <body className="antialiased">{children}</body>
+      <body className="antialiased"><DimController />{children}</body>
     </html>
   );
 }
@@ -108,7 +109,7 @@ export default function RootLayout({
 //       <body
 //         className={`${display.variable} ${body.variable} ${serif.variable} antialiased`}
 //       >
-//         {children}
+//         <DimController />{children}
 //       </body>
 //     </html>
 //   );
@@ -152,7 +153,7 @@ export default function RootLayout({
 //         />
 //       </head>
 //       <body className={`${display.variable} ${body.variable} antialiased`}>
-//         {children}
+//         <DimController />{children}
 //       </body>
 //     </html>
 //   );

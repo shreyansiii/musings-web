@@ -1,0 +1,880 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #000000;
+  --surface: #0d0d0d;
+  --border: #2a2a2a;
+  --text: #f5f5f5;
+  --text-muted: #9a9a9a;
+
+  --pink: #fe81d4;
+  --green: #a4b885;
+}
+
+/* Prevents a sideways scrollbar from the full-width genre bar (100vw includes
+   the vertical scrollbar). `clip` doesn't create a scroll container, so hover
+   popups above the cards are not cut off. */
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body), serif;
+}
+
+.font-display {
+  font-family: var(--font-display), sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.font-accent {
+  font-family: "Yuyu", cursive;
+}
+
+.newspaper-body {
+  column-rule: 1px solid var(--border);
+}
+
+/* Drop cap for the first paragraph (TinyMCE compatible) */
+.newspaper-body > p:first-of-type::first-letter {
+  font-family: var(--font-display), sans-serif;
+  font-size: 4.5rem;
+  line-height: 1;
+  float: left;
+  margin-right: 0.15em;
+  margin-top: 0.05em;
+  color: var(--pink);
+}
+
+/* Rich text styling */
+.newspaper-body p {
+  margin: 0 0 1.5rem;
+}
+
+.newspaper-body h1,
+.newspaper-body h2,
+.newspaper-body h3,
+.newspaper-body h4,
+.newspaper-body h5,
+.newspaper-body h6 {
+  font-family: var(--font-display), sans-serif;
+  color: var(--pink);
+  line-height: 1.2;
+  margin: 2.5rem 0 1rem;
+}
+
+.newspaper-body h1 {
+  font-size: 3rem;
+}
+
+.newspaper-body h2 {
+  font-size: 2.25rem;
+}
+
+.newspaper-body h3 {
+  font-size: 1.8rem;
+}
+
+.newspaper-body h4 {
+  font-size: 1.5rem;
+}
+
+.newspaper-body strong {
+  font-weight: 700;
+}
+
+.newspaper-body em {
+  font-style: italic;
+}
+
+.newspaper-body u {
+  text-decoration: underline;
+}
+
+.newspaper-body a {
+  color: var(--pink);
+  text-decoration: underline;
+  transition: opacity 0.2s ease;
+}
+
+.newspaper-body a:hover {
+  opacity: 0.75;
+}
+
+.newspaper-body ul,
+.newspaper-body ol {
+  margin: 1.5rem 0;
+  padding-left: 2rem;
+}
+
+.newspaper-body li {
+  margin-bottom: 0.5rem;
+}
+
+.newspaper-body blockquote {
+  border-left: 4px solid var(--pink);
+  padding-left: 1.5rem;
+  margin: 2rem 0;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.newspaper-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 2rem auto;
+  border-radius: 8px;
+}
+
+.newspaper-body hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 3rem 0;
+}
+
+.newspaper-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2rem 0;
+}
+
+.newspaper-body th,
+.newspaper-body td {
+  border: 1px solid var(--border);
+  padding: 0.75rem;
+}
+
+.newspaper-body code {
+  background: #1a1a1a;
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+  font-family: monospace;
+}
+
+.newspaper-body pre {
+  background: #1a1a1a;
+  padding: 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 2rem 0;
+}
+
+@keyframes frameIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sketchy-wrap {
+  position: relative;
+  animation: frameIn 0.5s ease-out both;
+  padding: 16px;
+}
+
+.sketchy-edge {
+  position: absolute;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.sketchy-top {
+  top: -2px;
+  left: 16px;
+  right: 16px;
+  width: calc(100% - 32px);
+  height: 24px;
+}
+
+.sketchy-bottom {
+  bottom: -2px;
+  left: 16px;
+  right: 16px;
+  width: calc(100% - 32px);
+  height: 24px;
+}
+
+.sketchy-left {
+  left: -2px;
+  top: 16px;
+  bottom: 16px;
+  height: calc(100% - 32px);
+  width: 24px;
+}
+
+.sketchy-right {
+  right: -2px;
+  top: 16px;
+  bottom: 16px;
+  height: calc(100% - 32px);
+  width: 24px;
+}
+
+.sketchy-frame {
+  position: relative;
+  z-index: 1;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: opacity 0.2s ease;
+}
+
+.back-link:hover {
+  opacity: 0.7;
+}
+
+.back-arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.back-link:hover .back-arrow {
+  transform: translateX(-4px);
+}
+
+@keyframes revealLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes revealRight {
+  from {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.reveal-card {
+  opacity: 0;
+}
+
+.reveal-card.reveal-left.reveal-in {
+  animation: revealLeft 0.6s cubic-bezier(0.22, 0.9, 0.35, 1) forwards;
+}
+
+.reveal-card.reveal-right.reveal-in {
+  animation: revealRight 0.6s cubic-bezier(0.22, 0.9, 0.35, 1) forwards;
+}
+
+
+
+
+
+/* @import "tailwindcss";
+
+:root {
+  --bg: #fffdfa;
+  --surface: #ffffff;
+  --border: #f2e2ee;
+  --text: #241b22;
+  --text-muted: #8b7d87;
+
+  --pink: #fe81d4;
+  --green: #a4b885;
+}
+
+/* Prevents a sideways scrollbar from the full-width genre bar (100vw includes
+   the vertical scrollbar). `clip` doesn't create a scroll container, so hover
+   popups above the cards are not cut off. */
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body), serif;
+}
+
+.font-display {
+  font-family: var(--font-display), sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.font-accent {
+  font-family: "Yuyu", cursive;
+}
+
+.newspaper-body {
+  column-rule: 1px solid var(--border);
+}
+
+/* Drop cap for the first paragraph (TinyMCE compatible) */
+.newspaper-body > p:first-of-type::first-letter {
+  font-family: var(--font-display), sans-serif;
+  font-size: 4.5rem;
+  line-height: 1;
+  float: left;
+  margin-right: 0.15em;
+  margin-top: 0.05em;
+  color: var(--pink);
+}
+
+/* Rich text styling */
+.newspaper-body p {
+  margin: 0 0 1.5rem;
+}
+
+.newspaper-body h1,
+.newspaper-body h2,
+.newspaper-body h3,
+.newspaper-body h4,
+.newspaper-body h5,
+.newspaper-body h6 {
+  font-family: var(--font-display), sans-serif;
+  color: var(--pink);
+  line-height: 1.2;
+  margin: 2.5rem 0 1rem;
+}
+
+.newspaper-body h1 {
+  font-size: 3rem;
+}
+
+.newspaper-body h2 {
+  font-size: 2.25rem;
+}
+
+.newspaper-body h3 {
+  font-size: 1.8rem;
+}
+
+.newspaper-body h4 {
+  font-size: 1.5rem;
+}
+
+.newspaper-body strong {
+  font-weight: 700;
+}
+
+.newspaper-body em {
+  font-style: italic;
+}
+
+.newspaper-body u {
+  text-decoration: underline;
+}
+
+.newspaper-body a {
+  color: var(--pink);
+  text-decoration: underline;
+  transition: opacity 0.2s ease;
+}
+
+.newspaper-body a:hover {
+  opacity: 0.75;
+}
+
+.newspaper-body ul,
+.newspaper-body ol {
+  margin: 1.5rem 0;
+  padding-left: 2rem;
+}
+
+.newspaper-body li {
+  margin-bottom: 0.5rem;
+}
+
+.newspaper-body blockquote {
+  border-left: 4px solid var(--pink);
+  padding-left: 1.5rem;
+  margin: 2rem 0;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.newspaper-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 2rem auto;
+  border-radius: 8px;
+}
+
+.newspaper-body hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 3rem 0;
+}
+
+.newspaper-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2rem 0;
+}
+
+.newspaper-body th,
+.newspaper-body td {
+  border: 1px solid var(--border);
+  padding: 0.75rem;
+}
+
+.newspaper-body code {
+  background: #f7f3f6;
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+  font-family: monospace;
+}
+
+.newspaper-body pre {
+  background: #f7f3f6;
+  padding: 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 2rem 0;
+}
+
+@keyframes frameIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sketchy-wrap {
+  position: relative;
+  animation: frameIn 0.5s ease-out both;
+  padding: 16px;
+}
+
+.sketchy-edge {
+  position: absolute;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.sketchy-top {
+  top: -2px;
+  left: 16px;
+  right: 16px;
+  width: calc(100% - 32px);
+  height: 24px;
+}
+
+.sketchy-bottom {
+  bottom: -2px;
+  left: 16px;
+  right: 16px;
+  width: calc(100% - 32px);
+  height: 24px;
+}
+
+.sketchy-left {
+  left: -2px;
+  top: 16px;
+  bottom: 16px;
+  height: calc(100% - 32px);
+  width: 24px;
+}
+
+.sketchy-right {
+  right: -2px;
+  top: 16px;
+  bottom: 16px;
+  height: calc(100% - 32px);
+  width: 24px;
+}
+
+.sketchy-frame {
+  position: relative;
+  z-index: 1;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: opacity 0.2s ease;
+}
+
+.back-link:hover {
+  opacity: 0.7;
+}
+
+.back-arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.back-link:hover .back-arrow {
+  transform: translateX(-4px);
+}
+
+@keyframes revealLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes revealRight {
+  from {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.reveal-card {
+  opacity: 0;
+}
+
+.reveal-card.reveal-left.reveal-in {
+  animation: revealLeft 0.6s cubic-bezier(0.22, 0.9, 0.35, 1) forwards;
+}
+
+.reveal-card.reveal-right.reveal-in {
+  animation: revealRight 0.6s cubic-bezier(0.22, 0.9, 0.35, 1) forwards;
+}
+ 
+
+body { font-family: var(--font-body), system-ui, sans-serif; }
+.font-body   { font-family: var(--font-body), system-ui, sans-serif !important; }
+.font-display { font-family: var(--font-display), system-ui, sans-serif !important; font-weight: 700; letter-spacing: -0.01em; }
+.font-accent { font-family: var(--font-serif), "Times New Roman", serif !important; font-weight: 400; }
+
+
+
+
+/* ===== Add this at the very BOTTOM of app/globals.css ===== */
+
+/* 1. Fonts */
+body { font-family: var(--font-body), system-ui, sans-serif; }
+.font-body    { font-family: var(--font-body), system-ui, sans-serif !important; }
+.font-display { font-family: var(--font-display), system-ui, sans-serif !important; font-weight: 700; letter-spacing: -0.01em; }
+.font-accent  { font-family: var(--font-serif), "Times New Roman", serif !important; font-weight: 400; }
+
+/* 2. White magazine theme (html:root beats any older :root / dark-mode rules) */
+html:root {
+  --bg: #ffffff;
+  --surface: #f6f5f2;      /* cards, search bar */
+  --border: #e3e1dc;       /* hairlines, card outlines */
+  --text: #111111;
+  --text-muted: #5c5c5c;
+  --pink: #e0359c;         /* deeper pink so pink text is readable on white */
+  --green: #5f8a3c;        /* deeper green for the same reason */
+  color-scheme: light;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+
+/* ===== Put this at the very BOTTOM of app/globals.css =====
+   (delete any earlier block I gave you, then paste this one) */
+
+/* ---------- 1. Colours: pink, dark blue, purple, black and white ---------- */
+html:root {
+  --bg: #ffffff;
+  --surface: #ffffff;       /* cards sit on top of the coloured glow */
+  --border: #dcdff0;
+  --ink: #000000;          /* black with a hint of blue: outlines, buttons */
+  --text: #0b1030;
+  --text-muted: #5b6482;
+  --pink: #e0359c;
+  --purple: #7c3aed;
+  --blue: #0000cd;         /* dark blue */
+  --green: #7c3aed;        /* old "green" accent is now purple */
+  --grad: linear-gradient(135deg, #e0359c 0%, #7c3aed 55%, #1e3a8a 100%);
+  color-scheme: light;
+}
+
+html { background: var(--bg); }
+body { background: transparent; color: var(--text); }
+
+/* soft pink / purple / blue glow behind the whole page (fixed, so it is free
+   to scroll over) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(45rem 32rem at 6% -6%, rgba(224, 53, 156, 0.18), transparent 62%),
+    radial-gradient(40rem 30rem at 100% 6%, rgba(124, 58, 237, 0.18), transparent 60%),
+    radial-gradient(50rem 36rem at 55% 108%, rgba(30, 58, 138, 0.16), transparent 62%);
+}
+
+/* ---------- 2. Fonts ---------- */
+body { font-family: var(--font-body), system-ui, sans-serif; }
+.font-body    { font-family: var(--font-body), system-ui, sans-serif !important; }
+.font-display { font-family: var(--font-display), system-ui, sans-serif !important; font-weight: 400; }
+.font-block   { font-family: var(--font-block), system-ui, sans-serif !important; font-weight: 400; }
+.font-accent  { font-family: var(--font-script), cursive !important; font-weight: 400; }
+.font-slab    { font-family: var(--font-slab), Georgia, serif !important; font-weight: 600; }
+
+/* ---------- 3. Depth: gradients, sticker shadows ---------- */
+.mz-gradient-text {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* tags: a gradient chip + an outlined chip */
+.mz-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 0.95rem;
+  line-height: 1;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: capitalize;
+}
+.mz-chip-fill { color: #fff; background: var(--grad); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); }
+.mz-chip-line { color: var(--ink); background: #fff; }
+
+/* buttons */
+.mz-outline,
+.mz-solid {
+  border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.25s ease, color 0.25s ease;
+}
+.mz-outline { background: #fff; color: var(--ink); }
+.mz-solid   { background: var(--grad); color: #fff; }
+.mz-outline:hover,
+.mz-outline.is-open { background: var(--grad); color: #fff; }
+.mz-outline:hover,
+.mz-solid:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.mz-outline:active,
+.mz-solid:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+/* pop-up panels and the subscribe window */
+.mz-panel {
+  background: #fff;
+  color: var(--ink);
+  border-color: var(--ink);
+  box-shadow: 6px 6px 0 var(--pink);
+}
+.mz-text  { color: var(--text); }
+.mz-muted { color: var(--text-muted); }
+.mz-input { background: #fff; color: var(--ink); border-color: var(--ink); box-shadow: 3px 3px 0 var(--purple); }
+.mz-input::placeholder { color: var(--text-muted); }
+
+/* ---------- 4. Form fields: always a visible border (contact page etc.) ---------- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+textarea,
+select {
+  border: 2px solid var(--ink) !important;
+  background-color: #fff !important;
+  color: var(--ink) !important;
+  box-shadow: 3px 3px 0 var(--purple);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+input::placeholder,
+textarea::placeholder { color: var(--text-muted) !important; opacity: 1; }
+input:not([type="checkbox"]):not([type="radio"]):focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--pink) !important;
+  box-shadow: 3px 3px 0 var(--pink);
+}
+
+/* ---------- 5. Series tabs, arrow buttons, photo hover ---------- */
+.mz-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.55rem 0.5rem 1rem;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.1;
+  text-align: left;
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.25s ease, color 0.25s ease;
+}
+.mz-tab:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.mz-tab[aria-selected="true"] { background: var(--grad); color: #fff; box-shadow: 4px 4px 0 var(--ink); }
+.mz-tab-no { font-family: var(--font-block), system-ui, sans-serif; font-size: 0.7rem; opacity: 0.6; }
+.mz-tab-count {
+  display: grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+/* circle arrow that lights up when its card / button is hovered */
+.mz-arrow {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1;
+  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+.group:hover .mz-arrow { background: var(--grad); color: #fff; transform: translateX(3px); }
+.mz-arrow-inv,
+.group:hover .mz-arrow-inv { background: #fff; color: var(--ink); }
+
+/* homepage card photos wake up on hover */
+.mz-photo { filter: saturate(0.85); transition: transform 0.6s cubic-bezier(0.3, 0.8, 0.2, 1), filter 0.4s ease; }
+.group:hover .mz-photo { transform: scale(1.06); filter: saturate(1.1); }
+
+/* ---------- 6. Pill buttons on pages I haven't restyled (contact, about) ----------
+   Any rounded pill link to Home / About / Contact, and any rounded submit
+   button, becomes solid dark with white text and NO white border. */
+a[href="/"].rounded-full:not(.mz-solid):not(.mz-outline),
+a[href="/about"].rounded-full:not(.mz-solid):not(.mz-outline),
+a[href="/contact"].rounded-full:not(.mz-solid):not(.mz-outline),
+button[type="submit"].rounded-full:not(.mz-solid):not(.mz-outline) {
+  background: var(--ink) !important;
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow: 0 6px 16px rgba(11, 16, 48, 0.28) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.25s ease;
+}
+a[href="/"].rounded-full:not(.mz-solid):not(.mz-outline):hover,
+a[href="/about"].rounded-full:not(.mz-solid):not(.mz-outline):hover,
+a[href="/contact"].rounded-full:not(.mz-solid):not(.mz-outline):hover,
+button[type="submit"].rounded-full:not(.mz-solid):not(.mz-outline):hover {
+  background: var(--blue) !important;
+  transform: translateY(-2px);
+}
+
+/* v9: black buttons turn green on hover */
+:root { --mz-green: #00ff00; }
+.mz-tab-count,
+a[class*="bg-[var(--ink)]"],
+button[class*="bg-[var(--ink)]"],
+a[class~="bg-ink"],
+button[class~="bg-ink"],
+a[style*="background:var(--ink)"],
+a[style*="background: var(--ink)"],
+button[style*="background:var(--ink)"],
+button[style*="background: var(--ink)"] {
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.mz-tab-count:hover,
+a[class*="bg-[var(--ink)]"]:hover,
+button[class*="bg-[var(--ink)]"]:hover,
+a[class~="bg-ink"]:hover,
+button[class~="bg-ink"]:hover,
+a[style*="background:var(--ink)"]:hover,
+a[style*="background: var(--ink)"]:hover,
+button[style*="background:var(--ink)"]:hover,
+button[style*="background: var(--ink)"]:hover {
+  background: var(--mz-green, #00ff00) !important;
+  color: #000 !important;
+}
+
+
+/* v13: one button style everywhere: hand-drawn gradient pill, green on hover */
+:root { --mz-green: #00ff00; --mz-hand: 26px 12px 24px 14px / 14px 24px 12px 26px; }
+#subscribe-btn,
+.mz-solid,
+.mz-chip,
+.mz-hand-btn,
+a.mz-tab-count,
+button.mz-tab-count,
+a[class*="bg-[var(--ink)]"],
+button[class*="bg-[var(--ink)]"],
+a[class~="bg-ink"],
+button[class~="bg-ink"],
+a[style*="background:var(--ink)"],
+a[style*="background: var(--ink)"],
+button[style*="background:var(--ink)"],
+button[style*="background: var(--ink)"] {
+  border: 2px solid #000 !important;
+  border-radius: var(--mz-hand) !important;
+  background: linear-gradient(100deg, var(--pink), var(--blue, #0000cd)) !important;
+  color: #fff !important;
+  box-shadow: 3px 3px 0 #000 !important;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+#subscribe-btn:hover,
+.mz-solid:hover,
+.mz-chip:hover,
+.mz-hand-btn:hover,
+a.mz-tab-count:hover,
+button.mz-tab-count:hover,
+a[class*="bg-[var(--ink)]"]:hover,
+button[class*="bg-[var(--ink)]"]:hover,
+a[class~="bg-ink"]:hover,
+button[class~="bg-ink"]:hover,
+a[style*="background:var(--ink)"]:hover,
+a[style*="background: var(--ink)"]:hover,
+button[style*="background:var(--ink)"]:hover,
+button[style*="background: var(--ink)"]:hover,
+.mz-hand-btn[aria-expanded="true"] {
+  background: var(--mz-green, #00ff00) !important;
+  color: #000 !important;
+  transform: translate(-1px, -2px) rotate(-1deg);
+}
+
+/* scroll dim effect */
+.dim-overlay {
+  position: fixed; inset: 0; background: #000; opacity: 0;
+  pointer-events: none; z-index: 40; transition: opacity 0.9s ease;
+}
+#map-section { position: relative; z-index: 50; }

@@ -1,0 +1,636 @@
+﻿=== HotPicks.tsx 160-330 ===
+  return (
+    <section
+      ref={wrapRef}
+      aria-label="Hot picks"
+      data-in={inView}
+      data-fly={flown}
+      className="hp3sec max-w-5xl mx-auto mb-20 sm:mb-28"
+    >
+      <div className="text-center mb-8 sm:mb-10">
+        <h2 className="font-block text-3xl sm:text-5xl tracking-[0.06em]" aria-label="HOT PICKS">
+          <span className="hp3-ttl" aria-hidden="true">
+            {"HOT PICKS".split("").map((ch, i) => (
+              <span key={i} style={{ ["--i" as string]: i } as React.CSSProperties}>
+                {ch === " " ? "\u00A0" : ch}
+              </span>
+            ))}
+          </span>
+        </h2>
+        <div className="mz-hot-rule" />
+      </div>
+
+      <div ref={sectionRef} style={{ height: `calc(100vh + ${n * 70}vh)` }}>
+        <div ref={stickyRef} className="hp3-sticky">
+          <div className="hp3-panel">
+            <span className="hp3-glow hp3-glow-a" aria-hidden="true" />
+            <span className="hp3-glow hp3-glow-b" aria-hidden="true" />
+
+            {/* ---------- dotted world ---------- */}
+            <div className="hp3-map" style={{ transform: mapTransform }} aria-hidden="true">
+              <svg className="hp3-world" viewBox={`0 0 360 ${LAT_SPAN}`} preserveAspectRatio="none">
+                <path d={OCEAN_DOTS} className="hp3-ocean" />
+                <path d={LAND_DOTS[0]} className="hp3-land hp3-land-0" />
+                <path d={LAND_DOTS[1]} className="hp3-land hp3-land-1" />
+                <path d={LAND_DOTS[2]} className="hp3-land hp3-land-2" />
+              </svg>
+
+              <svg className="hp3-route" viewBox="0 0 100 100" preserveAspectRatio="none">
+                {pts.slice(1, idx + 1).map((p, k) => (
+                  <path
+                    key={k + "-" + (k === idx - 1 ? idx : "o")}
+                    d={arc(pts[k], p)}
+                    vectorEffect="non-scaling-stroke"
+                    className={k === idx - 1 ? "hp3-leg hp3-leg-new" : "hp3-leg"}
+                  />
+                ))}
+              </svg>
+
+              {pts.map((p, i) => (
+                <span
+                  key={cards[i].key}
+                  className="hp3-pin"
+                  data-on={i === idx}
+                  style={{
+                    left: `${p.x * 100}%`,
+                    top: `${p.y * 100}%`,
+                    transform: `translate(-50%, -50%) scale(${1 / s})`,
+                  }}
+                >
+                  <i />
+                </span>
+              ))}
+            </div>
+
+            {/* the green dot stays put; the world slides under it */}
+            <span className="hp3-me" aria-hidden="true">
+              <i />
+            </span>
+
+            {/* ---------- place + article ---------- */}
+            {cards.map(({ key, pick, parts, title }, i) => {
+              const first = parts[0];
+              const [city, ...rest] = pick.place.split(",");
+              const country = rest.join(",").trim();
+              const href = `/piece/${first.slug}`;
+              const state = i === idx ? "active" : i < idx ? "past" : "next";
+              const on = state === "active";
+              let k = 0;
+              return (
+                <article
+                  key={key}
+                  className="hp3-card"
+                  data-state={state}
+                  aria-hidden={!on}
+                >
+                  <div className="hp3-place">
+                    <h3 className="hp3-city" aria-label={city.trim()}>
+                      {city
+                        .trim()
+                        .split(" ")
+                        .map((word, wi) => (
+                          <Fragment key={wi}>
+                            <span className="hp3-w" aria-hidden="true">
+                              {word.split("").map((ch) => (
+                                <span
+                                  key={k}
+                                  className="hp3-l"
+                                  style={{ ["--i" as string]: k++ } as React.CSSProperties}
+                                >
+                                  {ch}
+                                </span>
+                              ))}
+                            </span>{" "}
+                          </Fragment>
+                        ))}
+                    </h3>
+                    {country && <p className="hp3-country font-display">{country}</p>}
+                    <p className="hp3-count font-block">
+                      {String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
+                    </p>
+                  </div>
+
+                  <div className="hp3-story">
+                    <Link
+                      href={href}
+                      className="hp3-thumb"
+                      tabIndex={on ? 0 : -1}
+                      aria-label={`${title}, from ${pick.place}`}
+                    >
+                      {first.cover_image && (
+                        <img src={first.cover_image} alt="" loading="lazy" decoding="async" />
+                      )}
+                    </Link>
+
+                    {pick.brand && <p className="hp3-brand font-display">{pick.brand}</p>}
+                    <Link href={href} className="hp3-title" tabIndex={on ? 0 : -1}>
+                      {title}
+                    </Link>
+                    {first.excerpt && <p className="hp3-excerpt">{first.excerpt}</p>}
+
+                    <div className="hp3-links">
+                      {parts.length > 1 ? (
+                        parts.map((p, j) => (
+                          <Link
+                            key={p.id}
+                            href={`/piece/${p.slug}`}
+                            className="hp3-chip"
+                            tabIndex={on ? 0 : -1}
+                          >
+                            {partName(p, j)} <span aria-hidden="true">&rarr;</span>
+                          </Link>
+                        ))
+                      ) : (
+                        <Link href={href} className="hp3-chip" tabIndex={on ? 0 : -1}>
+                          Read <span aria-hidden="true">&rarr;</span>
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+
+            <div className="hp3-dots">
+              {cards.map((c, i) => (
+                <button
+                  key={c.key}
+                  type="button"
+                  className="hp3-dotbtn"
+                  data-on={i === idx}
+                  onClick={() => jumpTo(i)}
+                  aria-label={`Go to ${c.pick.place}`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+=== home.css hp3 2715-3040 ===
+  .hp2sec .hp2-mapwrap { clip-path: none; transition: none; }
+  .hp2-coast { stroke-dashoffset: 0; animation: none !important; }
+  .hp2-ttl span { transition: none; opacity: 1; transform: none; }
+}
+
+/* ---------- hot picks: dotted atlas ---------- */
+.hp3-sticky {
+  position: sticky;
+  top: 104px;
+  height: calc(100vh - 128px);
+  min-height: 480px;
+}
+.hp3-panel {
+  --cx: 15cqw;   /* where the green dot sits on screen */
+  --cy: 34cqh;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 30px;
+  border: 2px solid var(--ink, #111);
+  background: linear-gradient(160deg, #0a00c4 0%, #1500e0 55%, #0800ac 100%);
+  box-shadow: 7px 7px 0 var(--ink, #111);
+}
+.hp3-glow { position: absolute; border-radius: 50%; filter: blur(70px); pointer-events: none; z-index: 0; }
+.hp3-glow-a { width: 46cqw; height: 46cqw; left: -12cqw; bottom: -20cqw; background: #e0359a; opacity: 0.42; animation: hp3-drift 16s ease-in-out infinite; }
+.hp3-glow-b { width: 40cqw; height: 40cqw; right: -10cqw; top: -16cqw; background: #00ff00; opacity: 0.16; animation: hp3-drift 20s ease-in-out -7s infinite reverse; }
+@keyframes hp3-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(5%, 7%) scale(1.15); }
+}
+
+/* ----- map ----- */
+.hp3-map {
+  position: absolute;
+  left: 0; top: 0;
+  width: 257.143cqh;
+  height: 100cqh;
+  transform-origin: 0 0;
+  transition: transform 1.9s cubic-bezier(0.65, 0, 0.25, 1);
+  z-index: 1;
+}
+.hp3-world {
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+  clip-path: inset(-50% 100% -50% -50%);
+  transition: clip-path 2.4s ease 0.7s;
+}
+.hp3sec[data-in="true"] .hp3-world { clip-path: inset(-50% -50% -50% -50%); }
+.hp3-ocean { fill: none; stroke: rgba(255, 255, 255, 0.2); stroke-width: 0.45; stroke-linecap: round; }
+.hp3-land { fill: none; stroke-width: 0.8; stroke-linecap: round; animation: hp3-tw 4.5s ease-in-out infinite; }
+.hp3-land-0 { stroke: #fff; }
+.hp3-land-1 { stroke: #fff; animation-delay: -1.5s; }
+.hp3-land-2 { stroke: #ff8fcf; animation-delay: -3s; }
+@keyframes hp3-tw { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+.hp3-route { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hp3-leg { fill: none; stroke: #ff6cc0; stroke-opacity: 0.6; stroke-width: 2px; stroke-dasharray: 3 8; stroke-linecap: round; }
+.hp3-leg-new { stroke: #00ff00; stroke-opacity: 1; stroke-dasharray: none; stroke-width: 2.5px; animation: hp3-fade 1.6s ease 0.3s both; }
+@keyframes hp3-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.hp3-pin {
+  position: absolute;
+  width: 10px; height: 10px;
+  opacity: 0;
+  transition: transform 1.9s cubic-bezier(0.65, 0, 0.25, 1), opacity 0.6s ease;
+}
+.hp3-pin i { position: absolute; inset: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2); }
+.hp3sec[data-in="true"] .hp3-pin { opacity: 1; transition-delay: 0s, 1.9s; }
+.hp3sec[data-fly="true"] .hp3-pin { transition-delay: 0s, 0s; }
+.hp3sec[data-fly="true"] .hp3-pin[data-on="true"] { opacity: 0; transition-delay: 0s, 1.7s; }
+
+/* the fixed green dot */
+.hp3-me {
+  position: absolute;
+  left: var(--cx); top: var(--cy);
+  width: 0; height: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+}
+.hp3sec[data-fly="true"] .hp3-me { opacity: 1; transition: opacity 0.5s ease 1.5s; }
+.hp3-me i {
+  position: absolute; left: -9px; top: -9px;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: #00ff00;
+  border: 2px solid #fff;
+  box-shadow: 0 0 22px 6px rgba(0, 255, 0, 0.55);
+}
+.hp3-me::before, .hp3-me::after {
+  content: "";
+  position: absolute;
+  left: -9px; top: -9px;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 2px solid #00ff00;
+  animation: hp3-ring 2.4s ease-out infinite;
+}
+.hp3-me::after { animation-delay: 1.2s; border-color: #ff6cc0; }
+@keyframes hp3-ring { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(4.2); opacity: 0; } }
+
+/* ----- place + article ----- */
+.hp3-card { position: absolute; inset: 0; z-index: 4; pointer-events: none; visibility: hidden; transition: visibility 0s 0.9s; }
+.hp3-card[data-state="active"] { visibility: visible; transition: visibility 0s 0s; }
+.hp3-card[data-state="active"] a { pointer-events: auto; }
+
+.hp3-place {
+  position: absolute;
+  left: var(--cx);
+  top: calc(var(--cy) + 24px);
+  max-width: 42cqw;
+  margin-left: -3px;
+  color: #fff;
+}
+.hp3-city, .hp3-title { font-family: var(--hp-serif, "Bodoni Moda", "Playfair Display", Didot, "Times New Roman", serif); font-weight: 400; }
+.hp3-city { margin: 0; font-size: clamp(44px, 8cqw, 104px); line-height: 0.98; letter-spacing: -0.01em; }
+.hp3-w { display: inline-block; white-space: nowrap; }
+.hp3-l {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.45em) rotate(8deg);
+  transition: opacity 0.4s ease, transform 0.5s ease;
+}
+.hp3sec[data-fly="true"] .hp3-card[data-state="active"] .hp3-l {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.6s ease, transform 0.8s cubic-bezier(0.2, 1.4, 0.4, 1);
+  transition-delay: calc(0.5s + var(--i) * 40ms);
+}
+.hp3-card[data-state="past"] .hp3-l { transform: translateY(-0.45em) rotate(-8deg); }
+
+.hp3-country { margin: 8px 0 0; font-size: 14px; letter-spacing: 0.22em; text-transform: uppercase; color: #ff8fcf; }
+.hp3-count { margin: 14px 0 0; font-size: 15px; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.6); }
+.hp3-country, .hp3-count { opacity: 0; transform: translateY(14px); transition: opacity 0.4s ease, transform 0.5s ease; }
+.hp3sec[data-fly="true"] .hp3-card[data-state="active"] .hp3-country,
+.hp3sec[data-fly="true"] .hp3-card[data-state="active"] .hp3-count {
+  opacity: 1; transform: none; transition-delay: 0.9s;
+}
+
+.hp3-story {
+  position: absolute;
+  right: 4cqw; top: 0; bottom: 0;
+  width: 38cqw;
+  display: flex; flex-direction: column; justify-content: center;
+  gap: 12px;
+  color: #fff;
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(34px);
+  transition: opacity 0.45s ease, transform 0.6s ease, filter 0.45s ease;
+}
+.hp3-card[data-state="past"] .hp3-story { transform: translateY(-34px); }
+.hp3sec[data-fly="true"] .hp3-card[data-state="active"] .hp3-story {
+  opacity: 1; filter: none; transform: none;
+  transition: opacity 0.7s ease 0.8s, transform 0.8s ease 0.8s, filter 0.7s ease 0.8s;
+}
+.hp3-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 34cqh;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 2px solid #fff;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 5px 5px 0 #e0359a;
+}
+.hp3-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.8s ease; }
+.hp3-thumb:hover img { transform: scale(1.05); }
+.hp3-brand {
+  align-self: flex-start;
+  margin: 4px 0 0;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #e0359a;
+  color: #fff;
+  font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+}
+.hp3-title { color: #fff; font-size: clamp(22px, 3.1cqw, 40px); line-height: 1.05; text-decoration: none; }
+.hp3-title:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-color: #00ff00; }
+.hp3-excerpt {
+  margin: 0;
+  font-size: 14px; line-height: 1.5;
+  color: rgba(255, 255, 255, 0.82);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.hp3-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.hp3-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  color: #fff;
+  font-size: 13px; text-decoration: none;
+  transition: background 0.25s, color 0.25s, transform 0.25s;
+}
+.hp3-chip:hover { background: #00ff00; border-color: #00ff00; color: #111; transform: translateY(-2px); }
+
+.hp3-dots { position: absolute; left: 0; right: 0; bottom: 16px; z-index: 5; display: flex; justify-content: center; gap: 8px; }
+.hp3-dotbtn {
+  width: 10px; height: 10px; padding: 0;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: transparent;
+  cursor: pointer;
+  transition: width 0.4s, background 0.4s, border-color 0.4s;
+}
+.hp3-dotbtn[data-on="true"] { width: 30px; background: #00ff00; border-color: #00ff00; }
+
+/* ----- entrance ----- */
+.hp3-ttl span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(46px) rotate(7deg);
+  transition: opacity 0.6s ease, transform 0.8s cubic-bezier(0.2, 1.4, 0.4, 1);
+  transition-delay: calc(var(--i) * 65ms);
+}
+.hp3sec[data-in="true"] .hp3-ttl span { opacity: 1; transform: none; }
+.hp3sec .mz-hot-rule { transform: scaleX(0); transition: transform 0.9s ease 0.7s; }
+.hp3sec[data-in="true"] .mz-hot-rule { transform: scaleX(1); }
+.hp3sec .hp3-panel { clip-path: circle(0% at 50% 50%); transition: clip-path 1.5s cubic-bezier(0.7, 0, 0.2, 1) 0.35s; }
+.hp3sec[data-in="true"] .hp3-panel { clip-path: circle(150% at 50% 50%); }
+.hp3sec .hp3-dots { opacity: 0; transition: opacity 0.8s ease; }
+.hp3sec[data-fly="true"] .hp3-dots { opacity: 1; }
+
+/* ----- phones ----- */
+@media (max-width: 899px) {
+  .hp3-panel { --cx: 50cqw; --cy: 17cqh; border-radius: 22px; }
+  .hp3-place { left: 0; right: 0; max-width: none; margin: 0; text-align: center; top: calc(var(--cy) + 22px); }
+  .hp3-city { font-size: clamp(36px, 13cqw, 64px); }
+  .hp3-story { left: 5cqw; right: 5cqw; width: auto; top: auto; bottom: 40px; justify-content: flex-end; gap: 8px; }
+  .hp3-thumb { aspect-ratio: 16 / 9; max-height: 17cqh; }
+  .hp3-excerpt { display: none; }
+  .hp3-title { font-size: clamp(20px, 6cqw, 28px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hp3-glow, .hp3-land, .hp3-me::before, .hp3-me::after { animation: none; }
+  .hp3sec .hp3-panel, .hp3-world { clip-path: none !important; transition: none; }
+  .hp3-ttl span { transition: none; opacity: 1; transform: none; }
+  .hp3-l, .hp3-country, .hp3-count { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---------- hot picks: clarity ---------- */
+/* quieter dots */
+.hp3-ocean { stroke: rgba(255, 255, 255, 0.10); stroke-width: 0.22; }
+.hp3-land { stroke-width: 0.5; animation: hp3-tw2 5s ease-in-out infinite; }
+.hp3-land-0 { stroke: rgba(255, 255, 255, 0.92); }
+.hp3-land-1 { stroke: rgba(255, 255, 255, 0.8); }
+.hp3-land-2 { stroke: rgba(255, 143, 207, 0.85); }
+@keyframes hp3-tw2 { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+.hp3-glow-a { opacity: 0.25; }
+.hp3-glow-b { opacity: 0.10; }
+
+/* dark fade behind the text so it always reads */
+.hp3-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(4, 0, 96, 0.92) 0%, rgba(4, 0, 96, 0.78) 24%, rgba(4, 0, 96, 0) 50%),
+    linear-gradient(270deg, rgba(4, 0, 96, 0.94) 0%, rgba(4, 0, 96, 0.82) 34%, rgba(4, 0, 96, 0) 62%);
+}
+
+/* the dot and its rings stay above the fade */
+.hp3-me { z-index: 3; }
+.hp3-me i { box-shadow: 0 0 18px 4px rgba(0, 255, 0, 0.5); }
+
+/* sharper text */
+.hp3-city { text-shadow: 0 2px 22px rgba(4, 0, 96, 0.9); }
+.hp3-country { color: #ff9fd6; text-shadow: 0 1px 10px rgba(4, 0, 96, 0.9); }
+.hp3-count { color: rgba(255, 255, 255, 0.75); }
+.hp3-title { text-shadow: 0 2px 16px rgba(4, 0, 96, 0.9); }
+.hp3-excerpt { color: #fff; text-shadow: 0 1px 8px rgba(4, 0, 96, 0.9); }
+.hp3-thumb { box-shadow: 4px 4px 0 #e0359a; }
+.hp3-chip { background: rgba(4, 0, 96, 0.55); }
+.hp3-chip:hover { background: #00ff00; }
+
+@media (max-width: 899px) {
+  .hp3-panel::after {
+    background:
+      linear-gradient(180deg, rgba(4, 0, 96, 0.55) 0%, rgba(4, 0, 96, 0.85) 38%, rgba(4, 0, 96, 0.95) 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hp3-land { animation: none; }
+}
+
+/* ---------- hot picks: footer shade + mobile ---------- */
+.hp3-panel { background: #0000cc; }
+.hp3-panel::after {
+  background:
+    linear-gradient(90deg, rgba(0, 0, 204, 0.92) 0%, rgba(0, 0, 204, 0.72) 24%, rgba(0, 0, 204, 0) 50%),
+    linear-gradient(270deg, rgba(0, 0, 204, 0.94) 0%, rgba(0, 0, 204, 0.8) 34%, rgba(0, 0, 204, 0) 62%);
+}
+.hp3-glow-a { background: #e0359a; opacity: 0.3; }
+.hp3-glow-b { background: #00ff00; opacity: 0.12; }
+.hp3-city { text-shadow: 0 2px 20px rgba(0, 0, 170, 0.9); }
+.hp3-country { color: #ff6cc0; text-shadow: 0 1px 10px rgba(0, 0, 170, 0.9); }
+.hp3-title { text-shadow: 0 2px 16px rgba(0, 0, 170, 0.9); }
+.hp3-excerpt { text-shadow: 0 1px 8px rgba(0, 0, 170, 0.9); }
+.hp3-chip { background: rgba(0, 0, 170, 0.6); }
+.hp3-chip:hover { background: #00ff00; }
+
+@media (max-width: 899px) {
+  .hp3-sticky { top: 88px; height: calc(100svh - 108px); min-height: 580px; }
+  .hp3-panel { --cx: 50cqw; --cy: 12cqh; }
+  .hp3-panel::after {
+    background: linear-gradient(180deg, rgba(0, 0, 204, 0.35) 0%, rgba(0, 0, 204, 0.86) 30%, rgba(0, 0, 204, 0.97) 100%);
+  }
+  .hp3-place { left: 0; right: 0; max-width: none; margin: 0; text-align: center; top: calc(var(--cy) + 20px); }
+  .hp3-city { font-size: clamp(32px, 11cqw, 52px); }
+  .hp3-country { margin-top: 4px; font-size: 12px; }
+  .hp3-count { display: none; }
+  .hp3-story { left: 5cqw; right: 5cqw; width: auto; top: auto; bottom: 46px; justify-content: flex-end; gap: 8px; }
+  .hp3-thumb { aspect-ratio: 16 / 8; max-height: none; border-radius: 14px; }
+  .hp3-excerpt { display: none; }
+  .hp3-title { font-size: clamp(20px, 6.2cqw, 28px); }
+  .hp3-chip { padding: 5px 12px; font-size: 12px; }
+}
+=== globals.css vars 605-680 ===
+/* ---------- 1. Colours: pink, dark blue, purple, black and white ---------- */
+html:root {
+  --bg: #ffffff;
+  --surface: #ffffff;       /* cards sit on top of the coloured glow */
+  --border: #dcdff0;
+  --ink: #000000;          /* black with a hint of blue: outlines, buttons */
+  --text: #0b1030;
+  --text-muted: #5b6482;
+  --pink: #e0359c;
+  --purple: #7c3aed;
+  --blue: #0000cd;         /* dark blue */
+  --green: #7c3aed;        /* old "green" accent is now purple */
+  --grad: linear-gradient(135deg, #e0359c 0%, #7c3aed 55%, #1e3a8a 100%);
+  color-scheme: light;
+}
+
+html { background: var(--bg); }
+body { background: transparent; color: var(--text); }
+
+/* soft pink / purple / blue glow behind the whole page (fixed, so it is free
+   to scroll over) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(45rem 32rem at 6% -6%, rgba(224, 53, 156, 0.18), transparent 62%),
+    radial-gradient(40rem 30rem at 100% 6%, rgba(124, 58, 237, 0.18), transparent 60%),
+    radial-gradient(50rem 36rem at 55% 108%, rgba(30, 58, 138, 0.16), transparent 62%);
+}
+
+/* ---------- 2. Fonts ---------- */
+body { font-family: var(--font-body), system-ui, sans-serif; }
+.font-body    { font-family: var(--font-body), system-ui, sans-serif !important; }
+.font-display { font-family: var(--font-display), system-ui, sans-serif !important; font-weight: 400; }
+.font-block   { font-family: var(--font-block), system-ui, sans-serif !important; font-weight: 400; }
+.font-accent  { font-family: var(--font-script), cursive !important; font-weight: 400; }
+.font-slab    { font-family: var(--font-slab), Georgia, serif !important; font-weight: 600; }
+
+/* ---------- 3. Depth: gradients, sticker shadows ---------- */
+.mz-gradient-text {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* tags: a gradient chip + an outlined chip */
+.mz-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 0.95rem;
+  line-height: 1;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: capitalize;
+}
+.mz-chip-fill { color: #fff; background: var(--grad); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); }
+.mz-chip-line { color: var(--ink); background: #fff; }
+
+/* buttons */
+.mz-outline,
+.mz-solid {
+  border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.25s ease, color 0.25s ease;
+=== globals.css buttons 830-875 ===
+
+
+/* v13: one button style everywhere: hand-drawn gradient pill, green on hover */
+:root { --mz-green: #00ff00; --mz-hand: 26px 12px 24px 14px / 14px 24px 12px 26px; }
+#subscribe-btn,
+.mz-solid,
+.mz-chip,
+.mz-hand-btn,
+a.mz-tab-count,
+button.mz-tab-count,
+a[class*="bg-[var(--ink)]"],
+button[class*="bg-[var(--ink)]"],
+a[class~="bg-ink"],
+button[class~="bg-ink"],
+a[style*="background:var(--ink)"],
+a[style*="background: var(--ink)"],
+button[style*="background:var(--ink)"],
+button[style*="background: var(--ink)"] {
+  border: 2px solid #000 !important;
+  border-radius: var(--mz-hand) !important;
+  background: linear-gradient(100deg, var(--pink), var(--blue, #0000cd)) !important;
+  color: #fff !important;
+  box-shadow: 3px 3px 0 #000 !important;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+#subscribe-btn:hover,
+.mz-solid:hover,
+.mz-chip:hover,
+.mz-hand-btn:hover,
+a.mz-tab-count:hover,
+button.mz-tab-count:hover,
+a[class*="bg-[var(--ink)]"]:hover,
+button[class*="bg-[var(--ink)]"]:hover,
+a[class~="bg-ink"]:hover,
+button[class~="bg-ink"]:hover,
+a[style*="background:var(--ink)"]:hover,
+a[style*="background: var(--ink)"]:hover,
+button[style*="background:var(--ink)"]:hover,
+button[style*="background: var(--ink)"]:hover,
+.mz-hand-btn[aria-expanded="true"] {
+  background: var(--mz-green, #00ff00) !important;
+  color: #000 !important;
+  transform: translate(-1px, -2px) rotate(-1deg);
+}
+
+/* scroll dim effect */
+=== home.css subscribe 984-1000 ===
+}
+
+/* subscribe button: hand-drawn shape, green on hover */
+#subscribe-btn {
+  border: 2px solid #000;
+  border-radius: 26px 12px 24px 14px / 14px 24px 12px 26px;
+  box-shadow: 3px 3px 0 #000;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+#subscribe-btn:hover {
+  background: var(--mz-green, #00ff00) !important;
+  color: #000 !important;
+  transform: translate(-1px, -2px) rotate(-1.5deg);
+}
+
+/* hot picks: "explore this series", and the hovered row sits above the next one */
+.mz-hot-explore { margin-top: 0.75rem; }

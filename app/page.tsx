@@ -25,6 +25,7 @@ import EdgeGlow from "@/components/home/EdgeGlow";
 import Footer from "@/components/Footer";
 import Pagination from "@/components/home/Pagination";
 import type { FallItem } from "@/lib/homeData";
+import TopDrip from "@/components/home/TopDrip";
 import "@/components/home/home.css";
 
 export default function HomePage() {
@@ -233,6 +234,7 @@ export default function HomePage() {
     <>
       {showSplash && <Splash onSkip={() => setReady(true)} onDone={finishSplash} />}
 
+      {/* <TopDrip /> */}
       <SiteHeader onSubscribe={() => setShowSubscribe(true)} />
 
       <main className={ready ? "mz-ready" : ""}>
