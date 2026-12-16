@@ -18,7 +18,7 @@ import { SERIES, partNumber, piecesFor } from "@/lib/series";
 // Built on native scroll-snap, so nothing runs while you are not touching it.
 // The list of series lives in lib/series.ts.
 // ---------------------------------------------------------------------------
-const CARD_W = "min(78vw, 320px)";
+const CARD_W = "var(--sw)";
 
 export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
   const groups = useMemo(
@@ -31,6 +31,7 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
 
   const [sIdx, setSIdx] = useState(0);
   const [active, setActive] = useState(0);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const ticking = useRef(false);
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
@@ -49,7 +50,11 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
   const updateActive = () => {
     const el = trackRef.current;
     if (!el) return;
-    const mid = el.scrollLeft + el.clientWidth / 2;
+    const first = el.children[0] as HTMLElement | undefined;
+    const startMode = !!first && getComputedStyle(first).scrollSnapAlign.indexOf("start") >= 0;
+    const mid = startMode
+      ? el.scrollLeft + (parseFloat(getComputedStyle(el).paddingLeft) || 0) + first!.offsetWidth / 2
+      : el.scrollLeft + el.clientWidth / 2;
     let best = 0;
     let bestD = Infinity;
     Array.from(el.children).forEach((c, i) => {
@@ -77,13 +82,13 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
     const child = el?.children[Math.max(0, Math.min(count - 1, i))] as HTMLElement | undefined;
     if (!el || !child) return;
     el.scrollTo({
-      left: child.offsetLeft + child.offsetWidth / 2 - el.clientWidth / 2,
+      left: getComputedStyle(child).scrollSnapAlign.indexOf("start") >= 0 ? child.offsetLeft - (parseFloat(getComputedStyle(el).paddingLeft) || 0) : child.offsetLeft + child.offsetWidth / 2 - el.clientWidth / 2,
       behavior: reduce() ? "auto" : "smooth",
     });
   };
 
   const pickSeries = (i: number) => {
-    setSIdx(i);
+    setSIdx(i); setPickerOpen(false);
     setActive(0);
     requestAnimationFrame(() => trackRef.current?.scrollTo({ left: 0 }));
   };
@@ -178,10 +183,24 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
       </div>
 
       {/* series picker */}
+      <div className="series-toggle-wrap">
+        <button
+          type="button"
+          className="mz-hand-btn series-toggle"
+          aria-expanded={pickerOpen}
+          aria-controls="series-list"
+          onClick={() => setPickerOpen((o) => !o)}
+        >
+          <span>{series.title}</span>
+          <svg className="series-chev" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M2 5l5 5 5-5" />
+          </svg>
+        </button>
+      </div>
       <div
         role="tablist"
-        aria-label="Series"
-        className="flex flex-wrap justify-center gap-x-8 gap-y-2 mt-8 mb-6"
+        aria-label="Series" id="series-list" data-open={pickerOpen}
+        className="series-picker flex flex-wrap justify-center gap-x-8 gap-y-2 mt-8 mb-6"
       >
         {groups.map((g, i) => (
           <button
@@ -207,7 +226,27 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
       </p>
 
       {/* the carousel */}
-      <div className="relative">
+      <div className="relative series-wrap" data-many={count > 2}>
+<button
+          onClick={() => goTo(active - 1)}
+          
+          aria-label="Previous"
+          className="mz-outline series-arrow series-arrow-prev rounded-full flex items-center justify-center disabled:opacity-30"
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M9 2L4 7l5 5" />
+          </svg>
+        </button>
+<button
+          onClick={() => goTo(active + 1)}
+          
+          aria-label="Next"
+          className="mz-outline series-arrow series-arrow-next rounded-full flex items-center justify-center disabled:opacity-30"
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 2l5 5-5 5" />
+          </svg>
+        </button>
         <div
           key={series.title}
           ref={trackRef}
@@ -233,7 +272,7 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
           className="series-track relative flex gap-5 sm:gap-7 overflow-x-auto py-10 cursor-grab select-none outline-none"
           style={{
             scrollSnapType: "x mandatory",
-            paddingInline: `calc(50% - ${CARD_W} / 2)`,
+            paddingInline: "var(--sp)",
             // full-bleed
             width: "100vw",
             marginLeft: "calc(50% - 50vw)",
@@ -253,7 +292,7 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
                 data-on={on}
                 onClick={(e) => {
                   // a side card first moves to the middle; the middle one opens
-                  if (!on) {
+                  if (!on && window.matchMedia("(max-width: 899px)").matches) {
                     e.preventDefault();
                     goTo(i);
                   }
@@ -263,7 +302,7 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
                 className="series-card group shrink-0 flex flex-col rounded-3xl overflow-hidden"
                 style={{
                   width: CARD_W,
-                  scrollSnapAlign: "center",
+                  
                   background: "#fff",
                   border: "3px solid var(--mz-green, #00ff00)",
                   borderRadius: "2rem",
@@ -274,7 +313,7 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
                   opacity: on ? 1 : 0.7,
                 }}
               >
-                <div className="relative aspect-[4/3] overflow-hidden">
+                <div className="relative aspect-[4/3] md:aspect-[16/9] overflow-hidden">
                   {piece.cover_image && (
                     <img
                       src={piece.cover_image}
@@ -326,9 +365,9 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
                   )}
                   <div className="mt-auto pt-5 flex items-center justify-between">
                     <span className="font-display text-[0.88rem] tracking-[0.22em] uppercase">
-                      {on ? "Read" : "Bring to front"}
+                      {on ? "Read" : (<><span className="lbl-d">Read</span><span className="lbl-m">Bring to front</span></>)}
                     </span>
-                    <span className="mz-arrow" aria-hidden="true">→</span>
+                    <span className="mz-arrow" aria-hidden="true">&rarr;</span>
                   </div>
                 </div>
               </Link>
@@ -340,16 +379,7 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
 
       {/* arrows + dots */}
       <div className="flex items-center justify-center gap-5 -mt-2">
-        <button
-          onClick={() => goTo(active - 1)}
-          disabled={active === 0}
-          aria-label="Previous"
-          className="mz-outline w-11 h-11 rounded-full flex items-center justify-center disabled:opacity-30"
-        >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M9 2L4 7l5 5" />
-          </svg>
-        </button>
+        
 
         <div className="flex items-center gap-2">
           {Array.from({ length: count }).map((_, i) => (
@@ -366,16 +396,7 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
           ))}
         </div>
 
-        <button
-          onClick={() => goTo(active + 1)}
-          disabled={active === count - 1}
-          aria-label="Next"
-          className="mz-outline w-11 h-11 rounded-full flex items-center justify-center disabled:opacity-30"
-        >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M5 2l5 5-5 5" />
-          </svg>
-        </button>
+        
       </div>
     </section>
   );

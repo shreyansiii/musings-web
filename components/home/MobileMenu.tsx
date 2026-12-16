@@ -37,7 +37,7 @@ export default function MobileMenu() {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="mz-nl gap-2"
+        className="mz-nl mz-burger gap-2"
       >
         <svg
           width="16"
