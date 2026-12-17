@@ -26,6 +26,7 @@ import Footer from "@/components/Footer";
 import Pagination from "@/components/home/Pagination";
 import type { FallItem } from "@/lib/homeData";
 import TopDrip from "@/components/home/TopDrip";
+import SectionCompass from "@/components/home/SectionCompass";
 import "@/components/home/home.css";
 
 export default function HomePage() {
@@ -242,7 +243,7 @@ export default function HomePage() {
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-8">
           {/* ---------------- hot picks ---------------- */}
-          <HotPicks pieces={allPieces} />
+          <div id="mz-hotpicks-anchor"><HotPicks pieces={allPieces} /></div>
 
           {/* ---------------- search ---------------- */}
           <SearchBar value={searchQuery} onChange={setSearchQuery} />
@@ -301,6 +302,7 @@ export default function HomePage() {
 
       <SubscribeModal open={showSubscribe} onClose={() => setShowSubscribe(false)} />
       <EdgeGlow />
+      {ready && <SectionCompass />}
       <Footer />
     </>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import "./NavRoute.css";
 
 // Route drawn on a 1000-wide grid; x is scaled to the real width so nothing is stretched.
 const RAW =
@@ -22,7 +23,7 @@ export default function NavRoute() {
   const base = useRef<SVGPathElement>(null);
   const done = useRef<SVGPathElement>(null);
   const dot = useRef<HTMLSpanElement>(null);
-  const end = useRef<HTMLSpanElement>(null);
+  const end = useRef<HTMLButtonElement>(null);
   const stopEls = useRef<(HTMLButtonElement | null)[]>([]);
   const [w, setW] = useState(1000);
 
@@ -207,9 +208,17 @@ export default function NavRoute() {
       ))}
       <span className="nr-hint" aria-hidden="true" />
       <span ref={dot} className="nr-dot" aria-hidden="true" />
-      <span ref={end} className="nr-x" data-on="false" aria-hidden="true">
-        <svg viewBox="0 0 14 14"><path d="M2 2L12 12M12 2L2 12" /></svg>
-      </span>
+      <button
+        ref={end}
+        type="button"
+        className="nr-x"
+        data-on="false"
+        aria-label="Go to End"
+        onClick={() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" })}
+      >
+        <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2L12 12M12 2L2 12" /></svg>
+        <span className="nr-tip nr-endtip">End</span>
+      </button>
     </div>
   );
 }

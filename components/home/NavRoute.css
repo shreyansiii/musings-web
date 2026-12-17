@@ -1,0 +1,78 @@
+/* web: clear, solid labels */
+.nr-wrap .nr-tip,
+.nr-wrap .nr-hint {
+  background: #fff !important;
+  color: #000 !important;
+  border: 1.5px solid #000 !important;
+  box-shadow: 2px 2px 0 #00ff00 !important;
+  text-shadow: none !important;
+  text-transform: none !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.02em !important;
+  padding: 4px 12px !important;
+  border-radius: 999px !important;
+}
+
+/* mobile: no doodle, the compass takes over */
+@media (max-width: 767.98px) {
+  .nr-wrap { display: none !important; }
+}
+/* the cross is a checkpoint too */
+.nr-wrap .nr-x { cursor: pointer; pointer-events: auto; overflow: visible; }
+.nr-wrap .nr-endtip {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  white-space: nowrap;
+  background: #fff;
+  color: #000;
+  border: 1.5px solid #000;
+  box-shadow: 2px 2px 0 #00ff00;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  padding: 4px 12px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+}
+.nr-wrap .nr-x:hover .nr-endtip,
+.nr-wrap .nr-x:focus-visible .nr-endtip { opacity: 1; }
+/* keep "End" lined up under the cross */
+.nr-wrap .nr-x .nr-endtip {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: 0 !important;
+  transform: none !important;
+  white-space: nowrap;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+.nr-wrap .nr-x:hover .nr-endtip,
+.nr-wrap .nr-x:focus-visible .nr-endtip {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+/* one size for every label, End included */
+.nr-wrap .nr-tip {
+  font-size: 18px !important;
+  line-height: 1.3 !important;
+  padding: 6px 16px !important;
+}
+
+/* dots stop scaling, so labels are never stretched */
+.nr-wrap .nr-stop,
+.nr-wrap .nr-stop:hover,
+.nr-wrap .nr-stop:focus-visible,
+.nr-wrap .nr-stop[data-on="true"]:hover { transform: none !important; }
+.nr-wrap .nr-stop[data-on="true"] { width: 12px; height: 12px; margin: -6px 0 0 -6px; }
+.nr-wrap .nr-stop:hover { box-shadow: 0 0 0 4px rgba(0, 255, 0, 0.35); }
+
+/* the cross: fade only the icon, not the End label */
+.nr-wrap .nr-x { opacity: 1 !important; padding: 0; border: 0; background: none; }
+.nr-wrap .nr-x svg { opacity: 0.55; }
+.nr-wrap .nr-x:hover svg, .nr-wrap .nr-x[data-on="true"] svg { opacity: 1; }
+.nr-wrap .nr-x .nr-endtip { top: calc(50% + 19px) !important; }
