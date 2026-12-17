@@ -4483,3 +4483,5 @@ header.sticky.top-0 .mz-nav::after { display: none !important; content: none !im
     }
   }
 }
+/* smooth-scroll-owner: JS handles smooth scrolling, so the browser's must be off */
+html { scroll-behavior: auto !important; }

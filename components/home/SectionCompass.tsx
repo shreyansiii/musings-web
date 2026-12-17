@@ -176,10 +176,16 @@ export default function SectionCompass() {
         onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { press.current.down = false; clearTimeout(timer.current); }}
         onClick={(e) => { if (e.detail === 0) setOpen(!open); }}>
-        <svg viewBox="0 0 40 40" aria-hidden="true">
-          <circle cx="20" cy="20" r="17" fill="none" stroke="#fff" strokeOpacity=".35" />
-          <path d="M20 5L25 20H15Z" fill="#ff2e93" />
-          <path d="M20 35L25 20H15Z" fill="#fff" />
+        <svg viewBox="0 0 40 40" fill="none" stroke="#000" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="20" cy="6" r="3" />
+          <path d="M18.5 8.6h3v2.2h-3z" fill="#fff" />
+          <circle cx="20" cy="24" r="13" fill="#fff" />
+          <circle cx="20" cy="24" r="9.5" strokeWidth="1" />
+          <path d="M26.5 17.5L18.5 22.5L21.5 25.5Z" fill="#e0359c" />
+          <path d="M13.5 30.5L18.5 22.5L21.5 25.5Z" fill="#fff" />
+          <circle cx="20" cy="24" r="1.1" fill="#000" stroke="none" />
+          <path d="M4.5 19Q2.5 24 4.5 29" stroke="#e0359c" strokeWidth="1.8" />
+          <path d="M35.5 19Q37.5 24 35.5 29" stroke="#e0359c" strokeWidth="1.8" />
         </svg>
       </button>
     </div>
@@ -188,7 +194,7 @@ export default function SectionCompass() {
 
 const css = `
 .sc{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.sc-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:61;width:56px;height:56px;padding:6px;border-radius:50%;background:#000;touch-action:none;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.sc-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:61;width:56px;height:56px;padding:0;border-radius:0;background:transparent;border:0;touch-action:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.28))}
 .sc-veil{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:48px;touch-action:none;animation:sc-fade .35s ease both}
 .sc-title{color:#fff;font-family:var(--font-display),serif;font-size:34px}
 .sc-dial{position:relative;width:min(66vw,270px);aspect-ratio:1;animation:sc-in .6s cubic-bezier(.2,.9,.3,1.2) both}
