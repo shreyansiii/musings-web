@@ -1,6 +1,7 @@
 import Waterfall from "./Waterfall";
 import HeroPhotos from "./HeroPhotos";
 import Tagline from "./Tagline";
+import MobileTicker from "./MobileTicker";
 import { FallItem } from "@/lib/homeData";
 import { titleFont, quoteFont } from "@/lib/titleFont";
 
@@ -19,7 +20,7 @@ export default function Masthead({
       <Waterfall lines={fallLines} side="left" />
       <Waterfall lines={fallLines} side="right" />
 
-      <div className="relative z-10 mx-auto px-4">
+      <div className="relative z-10 mx-auto px-8 md:px-4">
         <p
           className="mz-rise font-display text-sm sm:text-lg md:text-xl lg:text-2xl tracking-[0.26em] uppercase"
           style={{ color: "var(--text-muted)", animationDelay: "0.1s" }}
@@ -63,6 +64,8 @@ export default function Masthead({
           className="mz-rise mz-rule mx-auto mt-8 sm:mt-10"
           style={{ animationDelay: "3.3s" }}
         />
+
+        <MobileTicker lines={fallLines} />
 
         <HeroPhotos />
       </div>

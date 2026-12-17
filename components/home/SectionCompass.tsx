@@ -23,6 +23,21 @@ export default function SectionCompass() {
   const press = useRef({ down: false, long: false, moved: false, wasOpen: false, x: 0, y: 0, pick: 0 });
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const frame = useRef(0);
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const [art, setArt] = useState(true);
+  const drag = useRef({ on: false, x: 0, y: 0, last: { x: 0, y: 0 } });
+
+  const clampPos = (x: number, y: number) => ({
+    x: Math.min(window.innerWidth - 64, Math.max(8, x)),
+    y: Math.min(window.innerHeight - 72, Math.max(8, y)),
+  });
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("mz-compass") || "null");
+      if (saved) setPos(clampPos(saved.x, saved.y));
+    } catch {}
+  }, []);
 
   const select = (i: number) => {
     press.current.pick = i;
@@ -72,6 +87,8 @@ export default function SectionCompass() {
   const down = (e: PointerEvent<HTMLButtonElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     Object.assign(press.current, { down: true, long: false, moved: false, wasOpen: open, x: e.clientX, y: e.clientY });
+    const box = e.currentTarget.getBoundingClientRect();
+    drag.current = { on: false, x: box.left, y: box.top, last: { x: box.left, y: box.top } };
     if (open) return;
     timer.current = setTimeout(() => {
       press.current.long = true;
@@ -82,7 +99,18 @@ export default function SectionCompass() {
 
   const move = (e: PointerEvent<HTMLButtonElement>) => {
     const s = press.current;
-    if (!s.down || !s.long || !dial.current) return;
+    if (!s.down) return;
+    if (!s.long) {
+      const dx = e.clientX - s.x;
+      const dy = e.clientY - s.y;
+      if (!drag.current.on && Math.hypot(dx, dy) < 10) return;
+      drag.current.on = true;
+      clearTimeout(timer.current);
+      drag.current.last = clampPos(drag.current.x + dx, drag.current.y + dy);
+      setPos(drag.current.last);
+      return;
+    }
+    if (!dial.current) return;
     if (!s.moved && Math.hypot(e.clientX - s.x, e.clientY - s.y) < 24) return;
     s.moved = true;
     const r = dial.current.getBoundingClientRect();
@@ -97,7 +125,9 @@ export default function SectionCompass() {
     if (!s.down) return;
     s.down = false;
     clearTimeout(timer.current);
-    if (s.long) {
+    if (drag.current.on) {
+      try { localStorage.setItem("mz-compass", JSON.stringify(drag.current.last)); } catch {}
+    } else if (s.long) {
       if (s.moved) go(s.pick);
     } else if (s.wasOpen) {
       setOpen(false);
@@ -116,20 +146,21 @@ export default function SectionCompass() {
           <p className="sc-title">{STOPS[pick].label}</p>
           <div className="sc-dial" ref={dial} onClick={(e) => e.stopPropagation()}>
             <svg viewBox="0 0 200 200" aria-hidden="true">
-              <circle cx="100" cy="100" r="96" fill="none" stroke="#fff" strokeOpacity=".35" />
-              <circle cx="100" cy="100" r="72" fill="none" stroke="#fff" strokeOpacity=".15" />
-              <g className="sc-ticks">
-                {Array.from({ length: 72 }, (_, i) => (
-                  <line key={i} x1="100" x2="100" y1="7" y2={i % 9 ? 11 : 17} stroke="#fff"
-                    strokeOpacity=".5" transform={`rotate(${i * 5} 100 100)`} />
-                ))}
-              </g>
-              <path d="M100 100L140 60L112 100L140 140L100 112L60 140L88 100L60 60L100 88Z" fill="#fff" fillOpacity=".12" />
+              <circle cx="100" cy="100" r="96" fill="#fffdfb" />
+              <path className="sc-ink" d="M100 3C155 5 196 46 197 99C195 155 154 198 99 196C45 197 3 153 4 101C6 44 47 6 100 3" fill="none" stroke="#e0359c" strokeWidth="2.5" />
+              <path className="sc-ink" d="M104 7C152 6 193 52 192 103C194 150 148 192 101 193C50 194 8 148 8 98C9 50 52 4 104 7" fill="none" stroke="#0000cd" strokeWidth="1.2" />
+              {art ? (
+                <image className="sc-art" href="/compass-art.png" x="45" y="38" width="110" height="124" style={{ mixBlendMode: "multiply" }} onError={() => setArt(false)} />
+              ) : (
+                <g className="sc-art" fill="none" stroke="#000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M66 82h17l7-10h20l7 10h17v46H66z" />
+                  <circle cx="100" cy="105" r="16" />
+                  <circle cx="100" cy="105" r="8" />
+                </g>
+              )}
               <g className="sc-needle" style={{ transform: `rotate(${angle}deg)` }}>
-                <path d="M100 26L112 100H88Z" fill="#ff2e93" />
-                <path d="M100 174L112 100H88Z" fill="#fff" fillOpacity=".3" />
+                <path d="M100 12L109 34L100 29L91 34Z" fill="#00ff00" stroke="#000" strokeWidth="1.5" />
               </g>
-              <circle cx="100" cy="100" r="7" fill="#000" stroke="#00ff00" strokeWidth="3" />
             </svg>
             {STOPS.map((s, i) => (
               <button key={s.label} type="button" className={`sc-stop sc-p${i} ${pick === i ? "on" : ""}`}
@@ -142,7 +173,7 @@ export default function SectionCompass() {
         </div>
       )}
 
-      <button type="button" className="sc-fab" aria-label="Section compass" aria-expanded={open}
+      <button type="button" style={pos ? { left: pos.x, top: pos.y, right: "auto", bottom: "auto" } : undefined} className="sc-fab" aria-label="Section compass" aria-expanded={open}
         onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onPointerCancel={() => { press.current.down = false; clearTimeout(timer.current); }}
         onClick={(e) => { if (e.detail === 0) setOpen(!open); }}>
@@ -169,6 +200,11 @@ const css = `
 .sc-stop.on{background:#00ff00;border-color:#00ff00;color:#000}
 .sc-p0{left:50%;top:0}.sc-p1{left:100%;top:50%}.sc-p2{left:50%;top:100%}.sc-p3{left:0;top:50%}
 .sc-hint{color:rgba(255,255,255,.6);font-size:13px}
+.sc .sc-stop{font-family:var(--font-display),system-ui,sans-serif;font-size:16px;background:#fff;color:#000;border:1.5px solid #000;box-shadow:2px 2px 0 #00ff00;animation:sc-fade .4s ease .25s both}
+.sc .sc-stop.on{background:#00ff00;box-shadow:2px 2px 0 #e0359c}
+.sc-ink{stroke-dasharray:640;animation:sc-ink 1.1s ease both}
+.sc-art{animation:sc-fade .8s ease .3s both}
+@keyframes sc-ink{from{stroke-dashoffset:640}}
 @keyframes sc-fade{from{opacity:0}}
 @keyframes sc-in{from{opacity:0;transform:scale(.6) rotate(-120deg)}}
 @media (prefers-reduced-motion:reduce){.sc *{animation:none!important;transition:none!important}}
