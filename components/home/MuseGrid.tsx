@@ -41,78 +41,69 @@ function kindOf(i: number, total: number): Kind {
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
-// Phones: a card stays still while on screen. Once the whole card has been seen
-// and its top reaches the header, it zooms out and sinks behind the next one.
+// Phones: each card zooms out as it leaves the top. The last one stays still.
 function useZoomOut(gridRef: React.RefObject<HTMLDivElement | null>, pieces: ContentPiece[], on: boolean) {
   useEffect(() => {
     const grid = gridRef.current;
     if (!grid) return;
     const list = Array.from(grid.children) as HTMLElement[];
     const clear = (el: HTMLElement) => {
-      el.style.transform = "";
-      el.style.opacity = "";
-      el.style.pointerEvents = "";
-      el.style.willChange = "";
+      el.style.transform = el.style.opacity = el.style.pointerEvents = el.style.transition = el.style.willChange = "";
     };
     list.forEach(clear);
     if (!on || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const leaveFrom = 92;
-    let geo: { top: number; h: number }[] = [];
-    let ticking = false;
-    let dead = false;
+    let width = window.innerWidth;
+    let vh = window.innerHeight;
+    let frame = 0;
 
-    const measure = () => {
-      const gridDoc = grid.getBoundingClientRect().top + window.scrollY;
-      const gridOff = grid.offsetTop;
-      geo = list.map((el) => ({ top: gridDoc + (el.offsetTop - gridOff), h: el.offsetHeight }));
-    };
     const apply = () => {
-      ticking = false;
-      if (dead) return;
+      frame = 0;
       const y = window.scrollY;
-      const vh = window.innerHeight;
+      const maxY = document.documentElement.scrollHeight - window.innerHeight;
+      const first = list[0];
+      if (!first) return;
+      // layout positions, which the zoom itself doesn't move
+      const base = grid.getBoundingClientRect().top + y + (first.offsetTop - grid.offsetTop);
       list.forEach((el, i) => {
-        const g = geo[i];
-        if (!g) return;
-        const startY = Math.max(g.top - leaveFrom, g.top + g.h - vh + 16);
-        const raw = (y - startY) / Math.max(260, g.h * 0.9);
-        if (raw <= 0) {
+        if (i === list.length - 1) return;
+        const top = base + el.offsetTop - first.offsetTop;
+        const h = el.offsetHeight;
+        const dur = Math.max(260, h * 0.9);
+        // never start so late that the page ends before the zoom does
+        const start = Math.min(Math.max(top - 92, top + h - vh + 16), maxY - dur);
+        const p = clamp01((y - start) / dur);
+        if (p === 0) {
           if (el.style.transform) clear(el);
           return;
         }
-        const rp = clamp01(raw);
-        const e = rp * rp * (3 - 2 * rp);
-        el.style.transformOrigin = "center center";
-        el.style.transform = `translate3d(0, ${(e * g.h * 0.5).toFixed(1)}px, 0) scale(${(1 - e * 0.42).toFixed(3)})`;
-        el.style.opacity = (1 - e * 0.92).toFixed(3);
+        const e = p * p * (3 - 2 * p);
+        el.style.transition = "none";
+        el.style.willChange = "transform, opacity";
+        el.style.transform = `translate3d(0, ${e * h * 0.5}px, 0) scale(${1 - e * 0.42})`;
+        el.style.opacity = String(1 - e * 0.92);
         el.style.pointerEvents = e > 0.7 ? "none" : "auto";
-        el.style.willChange = rp >= 1 ? "" : "transform, opacity";
       });
     };
     const schedule = () => {
-      if (!ticking && !dead) {
-        ticking = true;
-        requestAnimationFrame(apply);
-      }
+      if (!frame) frame = requestAnimationFrame(apply);
     };
-    const remeasure = () => {
-      measure();
+    // ignore height-only changes from the phone's address bar
+    const resize = () => {
+      if (window.innerWidth !== width) {
+        width = window.innerWidth;
+        vh = window.innerHeight;
+      }
       schedule();
     };
 
-    measure();
     apply();
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(remeasure) : null;
-    ro?.observe(grid);
-    if (document.fonts) document.fonts.ready.then(remeasure);
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", remeasure);
+    window.addEventListener("resize", resize);
     return () => {
-      dead = true;
-      ro?.disconnect();
+      cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", remeasure);
+      window.removeEventListener("resize", resize);
       list.forEach(clear);
     };
   }, [gridRef, pieces, on]);
@@ -146,7 +137,7 @@ function MuseGrid({ pieces }: { pieces: ContentPiece[] }) {
         entries.forEach((e) => {
           const el = e.target as HTMLElement;
           if (e.isIntersecting && e.intersectionRatio >= 0.15) el.dataset.in = "true";
-          else if (e.intersectionRatio === 0) el.dataset.in = "false";
+          else if (e.intersectionRatio === 0 && window.innerWidth > 899) el.dataset.in = "false";
         });
       },
       { threshold: [0, 0.15] }

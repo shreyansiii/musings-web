@@ -5,9 +5,9 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 // N, E, S, W
 const STOPS = [
   { label: "Intro", id: null },
-  { label: "Hot picks", id: "mz-hotpicks-anchor" },
-  { label: "Our series", id: "mz-series-anchor" },
-  { label: "All muses", id: "mz-muses-anchor" },
+  { label: "Hot Picks", id: "mz-hotpicks-anchor" },
+  { label: "Our Series", id: "mz-series-anchor" },
+  { label: "All Muses", id: "mz-muses-anchor" },
 ];
 
 const topOf = (id: string | null) => {
@@ -169,7 +169,6 @@ export default function SectionCompass() {
               </button>
             ))}
           </div>
-          <p className="sc-hint">Slide toward a place and let go, or tap it</p>
         </div>
       )}
 
