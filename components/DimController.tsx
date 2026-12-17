@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
-export default function DimController({ targetId = "map-section" }: { targetId?: string }) {
+export default function DimController() {
   const overlay = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
@@ -12,18 +12,27 @@ export default function DimController({ targetId = "map-section" }: { targetId?:
     const set = (v: string) => { if (overlay.current) overlay.current.style.opacity = v; };
     set("0");
     const timer = setInterval(() => {
-      const el = document.getElementById(targetId);
+      const el = document.getElementById("map-section") || document.querySelector(".hp3-sticky");
       if (el) {
         clearInterval(timer);
         io = new IntersectionObserver(
-          ([e]) => set(e.intersectionRatio > 0.5 ? "0.94" : "0"),
+          ([e]) => set(e.intersectionRatio > 0.5 ? "0.95" : "0"),
           { threshold: [0, 0.25, 0.5, 0.75, 1] }
         );
         io.observe(el);
-      } else if (++tries > 40) clearInterval(timer);
+      } else if (++tries > 60) clearInterval(timer);
     }, 250);
     return () => { clearInterval(timer); io?.disconnect(); set("0"); };
-  }, [targetId, pathname]);
+  }, [pathname]);
 
-  return <div ref={overlay} className="dim-overlay" aria-hidden="true" />;
+  return (
+    <div
+      ref={overlay}
+      aria-hidden="true"
+      style={{
+        position: "fixed", inset: 0, background: "#000", opacity: 0,
+        pointerEvents: "none", zIndex: 40, transition: "opacity 1.2s ease",
+      }}
+    />
+  );
 }

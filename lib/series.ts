@@ -49,7 +49,7 @@ export const SERIES: Series[] = [
     match: "world through sound",
     titleContains: "world through sound",
     slugContains: "world-through-sound",
-    color: "#ea580c",
+    color: "#5b21b6",
   },
 ];
 

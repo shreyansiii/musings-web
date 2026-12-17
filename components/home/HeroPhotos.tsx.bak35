@@ -1,0 +1,119 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+const PHOTOS = [
+  { src: "/hero-mirror.png", alt: "Mirror self-portrait photograph", lift: true, color: "var(--blue)" },
+  { src: "/hero-shadow.png", alt: "Shadow silhouette photograph", lift: false, color: "var(--pink)" },
+];
+
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+// The three arched photographs. As you scroll they rise ONE BY ONE (left,
+// then middle, then right), each a little later than the one before, with a
+// slight tilt that straightens out. Scroll back up and they sink back in the
+// same order.
+// Two slightly different hand-drawn arch outlines. They draw on, then swap
+// back and forth so the line looks like it is being sketched ("boiling").
+const DOODLE_A = "M0,128 C-2,100 -3,72 -2,52 C-3,22 22,-3 50,-2 C79,-3 103,22 102,51 C103,74 101,104 99,131 C70,136 30,134 -1,132";
+const DOODLE_B = "M-1,131 C-3,98 0,70 -3,50 C-1,20 25,-4 51,-1 C78,-2 102,21 103,49 C101,77 103,102 100,133 C72,132 32,136 2,134";
+
+function Doodle({ color, i }: { color: string; i: number }) {
+  return (
+    <svg
+      className="hero-doodle"
+      viewBox="-4 -5 108 143"
+      aria-hidden="true"
+      style={{ color, ["--dd" as string]: `${3.0 + i * 0.3}s` } as React.CSSProperties}
+    >
+      <path className="hd-a" d={DOODLE_A} pathLength={1} />
+      <path className="hd-b" d={DOODLE_B} pathLength={1} />
+      <path className="hd-chase" d={DOODLE_A} pathLength={1} />
+      
+    </svg>
+  );
+}
+
+export default function HeroPhotos() {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const innerRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const STAGGER = 0.14; // how much later each photo starts than the last
+    const SPAN = 0.58; // how much of the scroll each photo's move takes
+    let ticking = false;
+
+    const apply = () => {
+      ticking = false;
+      const wrap = wrapRef.current;
+      if (!wrap) return;
+      const r = wrap.getBoundingClientRect();
+      const vh = window.innerHeight;
+
+      // 0 when the photos are just entering at the bottom, 1 when they have
+      // mostly scrolled away at the top
+      const u = clamp01((vh * 0.95 - r.top) / (vh * 0.95 + r.height * 0.6));
+
+      innerRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const e = ease(clamp01((u - i * STAGGER) / SPAN));
+        const y = 110 - e * 170; const x = (i % 2 ? 1 : -1) * (1 - e) * 80;
+        const rot = (0.5 - e) * (i % 2 ? -10 : 10);
+        const s = 0.9 + e * 0.12;
+        el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg) scale(${s})`;
+      });
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(apply);
+      }
+    };
+
+    apply();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={wrapRef}
+      className="mx-auto mt-10 sm:mt-14 grid grid-cols-2 gap-4 sm:gap-8 max-w-md sm:max-w-3xl px-2 pb-24 sm:pb-28"
+    >
+      {PHOTOS.map((p, i) => (
+        // outer box: the arrival animation. inner box: the scroll movement.
+        <div
+          key={p.src}
+          className="mz-rise"
+          style={{
+            animationDelay: `${2.5 + i * 0.22}s`,
+            marginTop: 0,
+          }}
+        >
+          <div
+            ref={(el) => {
+              innerRefs.current[i] = el;
+            }}
+            className="mz-photo-in relative"
+          >
+            <Doodle color={p.color} i={i} /><img
+              src={p.src}
+              alt={p.alt}
+              decoding="async"
+              className="w-full aspect-[3/4] object-cover rounded-t-full rounded-b-2xl"
+              style={{ boxShadow: "var(--shadow-soft)" }}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

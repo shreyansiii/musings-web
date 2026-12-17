@@ -15,7 +15,7 @@ export default function Masthead({
   fallLines: FallItem[];
 }) {
   return (
-    <section className="relative overflow-hidden text-center pt-8 sm:pt-12 pb-14 sm:pb-20">
+    <section id="mz-intro-anchor" className="relative overflow-hidden text-center pt-8 sm:pt-12 pb-14 sm:pb-20">
       <Waterfall lines={fallLines} side="left" />
       <Waterfall lines={fallLines} side="right" />
 

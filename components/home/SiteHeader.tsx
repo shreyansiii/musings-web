@@ -10,6 +10,8 @@ import { CITIES, PEOPLE_GROUPS } from "@/lib/homeData";
 
 // Floating pill header. Frosted glass after the first scroll, and a small
 // "MUSINGS by Shreyansi" wordmark in the middle once the big title has gone.
+import NavRoute from "./NavRoute";
+
 export default function SiteHeader({ onSubscribe }: { onSubscribe: () => void }) {
   const [pos, setPos] = useState(0); // 0 = top, 1 = scrolled, 2 = past the masthead
 
@@ -26,6 +28,7 @@ export default function SiteHeader({ onSubscribe }: { onSubscribe: () => void })
 
   return (
     <header className="sticky top-0 z-50 px-3 sm:px-6 pt-3">
+      <NavRoute />
       <div
         className="mz-nav relative mx-auto max-w-6xl h-14 sm:h-16 px-3 sm:px-6 rounded-full flex items-center justify-between gap-3"
         data-scrolled={pos > 0}
