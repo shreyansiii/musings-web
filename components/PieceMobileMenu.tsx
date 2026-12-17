@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { SeriesPart } from "@/components/SeriesMenu";
+import { partNumber, seriesOf } from "@/lib/series";
+import "./series-menu.css";
 
 const css = `
   .pmm-bar { display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-height:3.25rem; padding:.4rem .75rem; }
@@ -24,7 +26,7 @@ const css = `
   @media (max-width:400px) {
     .pmm-bar .pmm-burger, .pmm-bar .pmm-series, .pmm-panel a.pmm-item { padding:.3rem .6rem !important; font-size:.7rem !important; }
   }
-  .pmm-burger[aria-expanded="true"], .pmm-series[aria-expanded="true"] {
+  .pmm-bar .pmm-burger[aria-expanded="true"], .pmm-bar .pmm-series[aria-expanded="true"] {
     background: var(--mz-green, #00ff00) !important; color:#000 !important; -webkit-text-fill-color:#000 !important;
   }
   .pmm-panel {
@@ -33,17 +35,21 @@ const css = `
     background:#fff; border:2px solid #000; border-radius:.9rem; box-shadow:2px 2px 0 #000;
     max-height: calc(100dvh - 5rem); overflow-y:auto;
   }
-  .pmm-panel.pmm-wide { left:auto; right:.75rem; width:min(84vw, 18rem); }
+  .pmm-panel.pmm-wide {
+    left:auto; right:.75rem; width:min(88vw, 22rem); padding:1rem; gap:0;
+    background:var(--bg); color:var(--text);
+    border:3px solid var(--pink, #e8a0bf); border-radius:1.5rem;
+    box-shadow:0 20px 25px -5px rgba(0,0,0,.1), 0 8px 10px -6px rgba(0,0,0,.1);
+  }
   .pmm-panel a.pmm-item { width:100%; justify-content:flex-start; }
+  #pmm-panel { width:auto; align-items:flex-start; gap:.45rem; padding:0 0 4px; background:transparent; border:0; box-shadow:none; }
+  #pmm-panel a.pmm-item { width:auto; min-width:5.5rem; justify-content:center; padding:.3rem .75rem !important; }
   .pmm-chev { width:13px; height:13px; transition: transform .2s ease; }
   .pmm-chev[data-open="true"] { transform: rotate(180deg); }
-  .pmm-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.3rem; }
-  .pmm-sub {
-    display:block; padding:.35rem .6rem; border:1.5px solid #000; border-radius:.7rem;
-    background:#fff; color:#000; text-decoration:none; font-weight:600; font-size:.78rem; line-height:1.25;
+  .pmm-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.25rem; }
+  .pmm-panel a.mz-sm-row[data-here="true"] {
+    background: linear-gradient(100deg, rgba(0,255,0,.30), rgba(0,255,0,.10));
   }
-  .pmm-sub small { display:block; margin-top:.1rem; font-weight:400; font-size:.7rem; color:var(--text-muted); }
-  .pmm-sub[aria-current="page"] { background: var(--mz-green, #00ff00); }
 `;
 
 export default function PieceMobileMenu({
@@ -57,6 +63,11 @@ export default function PieceMobileMenu({
   const [seriesOpen, setSeriesOpen] = useState(false);
   const pathname = usePathname();
   const rootRef = useRef<HTMLDivElement>(null);
+
+  const current = parts.find((p) => p.slug === currentSlug);
+  const series = current
+    ? seriesOf({ slug: currentSlug, subtitle: current.subtitle, title: current.title })
+    : null;
 
   useEffect(() => {
     setOpen(false);
@@ -144,20 +155,41 @@ export default function PieceMobileMenu({
 
       {seriesOpen && parts.length > 0 && (
         <nav id="pmm-series-panel" className="pmm-panel pmm-wide" aria-label="Series">
+          {series && (
+            <p className="mz-sm-title font-display text-sm leading-snug">{series.title}</p>
+          )}
+          <p className="font-body text-sm leading-relaxed mb-3" style={{ color: "var(--text-muted)" }}>
+            {parts.length} {parts.length === 1 ? "article" : "articles"}
+          </p>
           <ul className="pmm-list">
-            {parts.map((p) => (
-              <li key={p.id}>
-                <Link
-                  href={`/piece/${p.slug}`}
-                  className="pmm-sub"
-                  aria-current={p.slug === currentSlug ? "page" : undefined}
-                  onClick={close}
-                >
-                  {p.title}
-                  {p.subtitle && <small>{p.subtitle}</small>}
-                </Link>
-              </li>
-            ))}
+            {parts.map((p, i) => {
+              const here = p.slug === currentSlug;
+              const sub = partNumber(p.subtitle);
+              const n = sub < 999 ? sub : partNumber(p.title);
+              return (
+                <li key={p.id}>
+                  <Link
+                    href={`/piece/${p.slug}`}
+                    aria-current={here ? "page" : undefined}
+                    data-here={here}
+                    className="mz-sm-row flex items-start gap-3 rounded-2xl px-3 py-2.5"
+                    onClick={close}
+                  >
+                    <span className="mz-sm-part font-display text-sm mt-0.5 shrink-0 w-12" style={{ color: "var(--pink)" }}>
+                      Part {n < 999 ? n : i + 1}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="font-display block text-sm leading-snug">{p.title}</span>
+                      {here && (
+                        <span className="mz-sm-sub font-body block text-sm mt-0.5" style={{ color: "var(--text-muted)" }}>
+                          You&apos;re reading this
+                        </span>
+                      )}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       )}

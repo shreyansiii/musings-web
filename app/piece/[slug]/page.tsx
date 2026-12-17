@@ -67,7 +67,7 @@ const pieceStyles = `
     transform: none !important;
     white-space: nowrap !important;
 
-    padding: 0.7rem 1.35rem !important;
+    padding: 0.45rem 0.9rem !important;
     transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
   }
 
