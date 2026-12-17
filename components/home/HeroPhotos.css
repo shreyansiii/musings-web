@@ -1,0 +1,26 @@
+/* remove the thin offset outline behind each photo */
+.hq-slot::before, .hq-slot::after,
+.hq-card::before, .hq-card::after,
+.hq-polaroid::before, .hq-polaroid::after { display: none !important; }
+
+/* phone loading animation: drop, bounce, then develop into colour */
+@media (max-width: 767.98px) {
+  .hq-wrap[data-in="true"] .hq-card {
+    animation: hq-m-drop 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--i, 0) * 0.15s) both !important;
+  }
+  .hq-wrap[data-in="true"] .hq-photo img {
+    animation: hq-m-develop 1.8s ease 0.6s both !important;
+  }
+}
+@keyframes hq-m-drop {
+  0% { opacity: 0; transform: translateY(-60px) rotate(-6deg); }
+  60% { opacity: 1; transform: translateY(8px) rotate(2deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes hq-m-develop {
+  from { filter: grayscale(1) brightness(2.2) blur(4px); }
+  to { filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hq-wrap .hq-card, .hq-wrap .hq-photo img { animation: none !important; }
+}

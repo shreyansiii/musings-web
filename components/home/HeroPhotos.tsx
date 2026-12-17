@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import "./HeroPhotos.css";
 
 const PHOTOS = [
   { src: "/hero-mirror.png", alt: "Mirror self-portrait photograph", tone: "var(--blue)", tape: "rgba(0, 0, 205, 0.42)", deco: "clip" },
@@ -42,10 +43,9 @@ export default function HeroPhotos() {
 
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting && e.intersectionRatio >= 0.3) wrap.dataset.in = "true";
-        else if (e.intersectionRatio === 0) wrap.dataset.in = "false";
+        if (e.isIntersecting) wrap.dataset.in = "true";
       },
-      { threshold: [0, 0.3] }
+      { threshold: 0 }
     );
     io.observe(wrap);
 
@@ -53,7 +53,7 @@ export default function HeroPhotos() {
     const drift = () => {
       ticking = false;
       const r = wrap.getBoundingClientRect();
-      const vh = window.innerHeight;
+      const vh = window.innerHeight; if (r.top < vh && r.bottom > 0) wrap.dataset.in = "true";
       const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
       wrap.style.setProperty("--py", `${((0.5 - p) * 46).toFixed(1)}px`);
     };
@@ -65,11 +65,11 @@ export default function HeroPhotos() {
     };
     drift();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", onScroll); window.addEventListener("pageshow", onScroll);
     return () => {
       io.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onScroll); window.removeEventListener("pageshow", onScroll);
     };
   }, []);
 
