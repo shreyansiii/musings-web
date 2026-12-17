@@ -99,8 +99,8 @@ function useZoomOut(gridRef: React.RefObject<HTMLDivElement | null>, pieces: Con
         }
         const e = p * p * (3 - 2 * p);
         el.style.transition = "none";
-        el.style.transform = `translate3d(0, ${e * h * 0.5}px, 0) scale(${1 - e * 0.42})`;
-        el.style.opacity = String(1 - e * 0.92);
+        el.style.transformOrigin = "50% 0%"; el.style.transform = `scale(${1 - e * 0.22})`;
+        el.style.opacity = String(clamp01(1 - e * 1.5));
         el.style.pointerEvents = e > 0.7 ? "none" : "auto";
       });
     };

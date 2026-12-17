@@ -4449,3 +4449,20 @@ header.sticky.top-0 .mz-nav::after { display: none !important; content: none !im
     }
   }
 }
+/* ---------- muses grid v5: shrink + fade together, no downward slide ---------- */
+@keyframes mg-zoomout {
+  0%   { transform: scale(1);    opacity: 1; }
+  55%  { transform: scale(0.88); opacity: 0.25; }
+  100% { transform: scale(0.78); opacity: 0; }
+}
+@media (max-width: 899px) {
+  .mg-card { transform-origin: 50% 0%; }
+}
+@supports (animation-timeline: view()) {
+  @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+    .mg-grid[data-sd="true"] .mg-card:not(:last-child) {
+      animation-timing-function: linear;
+      animation-range: exit 0% exit 75%;
+    }
+  }
+}
