@@ -41,7 +41,9 @@ function kindOf(i: number, total: number): Kind {
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
-// Phones: each card zooms out as it leaves the top. The last one stays still.
+// Phones: every card except the very last zooms out as it leaves the top.
+// Uses CSS scroll-driven animation where supported (smooth, off the main thread),
+// otherwise a cached-measurement JS fallback.
 function useZoomOut(gridRef: React.RefObject<HTMLDivElement | null>, pieces: ContentPiece[], on: boolean) {
   useEffect(() => {
     const grid = gridRef.current;
@@ -51,27 +53,45 @@ function useZoomOut(gridRef: React.RefObject<HTMLDivElement | null>, pieces: Con
       el.style.transform = el.style.opacity = el.style.pointerEvents = el.style.transition = el.style.willChange = "";
     };
     list.forEach(clear);
+    delete grid.dataset.sd;
     if (!on || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    const native = typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("animation-timeline: view()");
+    if (native) {
+      grid.dataset.sd = "true";
+      return () => {
+        delete grid.dataset.sd;
+      };
+    }
+
+    // ---- JS fallback ----
     let width = window.innerWidth;
     let vh = window.innerHeight;
     let frame = 0;
+    let tops: number[] = [];
+    let hs: number[] = [];
+    let maxY = 0;
+
+    const measure = () => {
+      const first = list[0];
+      if (!first) return;
+      const y = window.scrollY;
+      const base = grid.getBoundingClientRect().top + y;
+      tops = list.map((el) => base + (el.offsetTop - grid.offsetTop));
+      hs = list.map((el) => el.offsetHeight);
+      maxY = document.documentElement.scrollHeight - window.innerHeight;
+    };
 
     const apply = () => {
       frame = 0;
       const y = window.scrollY;
-      const maxY = document.documentElement.scrollHeight - window.innerHeight;
-      const first = list[0];
-      if (!first) return;
-      // layout positions, which the zoom itself doesn't move
-      const base = grid.getBoundingClientRect().top + y + (first.offsetTop - grid.offsetTop);
       list.forEach((el, i) => {
         if (i === list.length - 1) return;
-        const top = base + el.offsetTop - first.offsetTop;
-        const h = el.offsetHeight;
-        const dur = Math.max(260, h * 0.9);
-        // never start so late that the page ends before the zoom does
-        const start = Math.min(Math.max(top - 92, top + h - vh + 16), maxY - dur);
+        const top = tops[i];
+        const h = hs[i];
+        const start = Math.max(top - 92, top + h - vh + 16);
+        let dur = Math.max(260, h * 0.9);
+        if (start + dur > maxY) dur = Math.max(120, maxY - start);
         const p = clamp01((y - start) / dur);
         if (p === 0) {
           if (el.style.transform) clear(el);
@@ -79,7 +99,6 @@ function useZoomOut(gridRef: React.RefObject<HTMLDivElement | null>, pieces: Con
         }
         const e = p * p * (3 - 2 * p);
         el.style.transition = "none";
-        el.style.willChange = "transform, opacity";
         el.style.transform = `translate3d(0, ${e * h * 0.5}px, 0) scale(${1 - e * 0.42})`;
         el.style.opacity = String(1 - e * 0.92);
         el.style.pointerEvents = e > 0.7 ? "none" : "auto";
@@ -88,27 +107,36 @@ function useZoomOut(gridRef: React.RefObject<HTMLDivElement | null>, pieces: Con
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(apply);
     };
-    // ignore height-only changes from the phone's address bar
+    const remeasure = () => {
+      measure();
+      schedule();
+    };
     const resize = () => {
       if (window.innerWidth !== width) {
         width = window.innerWidth;
         vh = window.innerHeight;
+        remeasure();
       }
-      schedule();
     };
 
+    measure();
     apply();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", resize);
+    window.addEventListener("load", remeasure);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(remeasure) : null;
+    ro?.observe(grid);
+    ro?.observe(document.body);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("load", remeasure);
+      ro?.disconnect();
       list.forEach(clear);
     };
   }, [gridRef, pieces, on]);
 }
-
 function MuseGrid({ pieces }: { pieces: ContentPiece[] }) {
   const gridRef = useRef<HTMLDivElement>(null);
   const [phone, setPhone] = useState(false);

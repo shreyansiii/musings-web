@@ -1770,6 +1770,7 @@ footer :where(h1, h2, h3) { -webkit-text-stroke: 0.025em currentColor; }
 
 /* ===== v20: no animation on the last row, room above pagination, header fit ===== */
 
+@media (min-width: 900px) {
 /* last row of the grid (3 columns): flat, still, fully visible */
 .mz-card:nth-last-child(-n+3),
 .mz-card:nth-last-child(-n+3) .mz-box {
@@ -1781,6 +1782,8 @@ footer :where(h1, h2, h3) { -webkit-text-stroke: 0.025em currentColor; }
   will-change: auto !important;
 }
 .mz-card:nth-last-child(-n+3):hover .mz-box { transform: none !important; }
+
+}
 
 /* keep the tilted cards above from covering the pagination */
 .mz-pg { position: relative; z-index: 5; margin-top: 5rem; }
@@ -4428,4 +4431,21 @@ header.sticky.top-0 .mz-nav::after { display: none !important; content: none !im
 }
 @media (prefers-reduced-motion: reduce) {
   .nr-wrap[data-hint="true"] .nr-stop { animation: none; }
+}
+/* ---------- muses grid v4: smooth zoom-out on phones, every card but the last ---------- */
+@keyframes mg-zoomout {
+  from { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  to   { transform: translate3d(0, 50%, 0) scale(0.58); opacity: 0.08; }
+}
+@media (max-width: 899px) {
+  .mg-card { will-change: transform, opacity; backface-visibility: hidden; }
+}
+@supports (animation-timeline: view()) {
+  @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+    .mg-grid[data-sd="true"] .mg-card:not(:last-child) {
+      animation: mg-zoomout ease-in-out both;
+      animation-timeline: view(block 92px 0px);
+      animation-range: exit 0% exit 85%;
+    }
+  }
 }
