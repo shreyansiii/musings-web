@@ -4466,3 +4466,20 @@ header.sticky.top-0 .mz-nav::after { display: none !important; content: none !im
     }
   }
 }
+/* ---------- muses grid v6: 3D fold-away zoom-out on phones ---------- */
+@keyframes mg-zoomout {
+  0%   { transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) rotate(0deg) scale(1); opacity: 1; }
+  45%  { opacity: 0.7; }
+  100% { transform: perspective(900px) translate3d(0, -4%, 0) rotateX(22deg) rotate(calc(var(--rot, 11deg) * 0.3)) scale(0.7); opacity: 0; }
+}
+@media (max-width: 899px) {
+  .mg-card { transform-origin: 50% 55%; }
+}
+@supports (animation-timeline: view()) {
+  @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+    .mg-grid[data-sd="true"] .mg-card:not(:last-child) {
+      animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
+      animation-range: exit 0% exit 80%;
+    }
+  }
+}
