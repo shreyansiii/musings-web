@@ -1,6 +1,7 @@
 import Waterfall from "./Waterfall";
 import HeroPhotos from "./HeroPhotos";
 import Tagline from "./Tagline";
+import FlickerText from "./FlickerText";
 import MobileTicker from "./MobileTicker";
 import { FallItem } from "@/lib/homeData";
 import { titleFont, quoteFont } from "@/lib/titleFont";
@@ -58,7 +59,7 @@ export default function Masthead({
         </div>
 
         {/* one pen line, the sentence written along it */}
-        <Tagline start={2.2} />
+        <FlickerText><Tagline start={2.2} /></FlickerText>
 
         <div
           className="mz-rise mz-rule mx-auto mt-8 sm:mt-10"

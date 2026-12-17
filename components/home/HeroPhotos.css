@@ -24,3 +24,19 @@
 @media (prefers-reduced-motion: reduce) {
   .hq-wrap .hq-card, .hq-wrap .hq-photo img { animation: none !important; }
 }
+@media (max-width: 767.98px) {
+  body:has(main:not(.mz-ready)) .hq-wrap .hq-card { opacity: 0; animation: none !important; }
+  body:has(main.mz-ready) .hq-wrap[data-in="true"] .hq-card {
+    --from: -1;
+    transform-origin: 50% 0;
+    animation: hq-swing 1.8s ease-out calc(var(--i, 0) * 0.35s) both !important;
+  }
+  body:has(main.mz-ready) .hq-wrap[data-in="true"] .hq-slot + .hq-slot .hq-card { --from: 1; }
+}
+@keyframes hq-swing {
+  0% { opacity: 0; transform: translate(calc(var(--from) * 70px), -40px) rotate(calc(var(--from) * 24deg)); }
+  40% { opacity: 1; transform: rotate(calc(var(--from) * -10deg)); }
+  60% { transform: rotate(calc(var(--from) * 6deg)); }
+  78% { transform: rotate(calc(var(--from) * -3deg)); }
+  100% { opacity: 1; transform: none; }
+}

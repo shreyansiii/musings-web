@@ -54,6 +54,14 @@ function Stream({ items, side }: { items: FallItem[]; side: "left" | "right" }) 
 export default function MobileTicker({ lines }: { lines: FallItem[] }) {
   const box = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
+  const [saved, setSaved] = useState<FallItem[]>([]);
+  useEffect(() => {
+    try { setSaved(JSON.parse(localStorage.getItem("mz-fall") || "[]")); } catch {}
+  }, []);
+  useEffect(() => {
+    if (lines.length) try { localStorage.setItem("mz-fall", JSON.stringify(lines)); } catch {}
+  }, [lines]);
+  const items = lines.length ? lines : saved;
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
@@ -72,21 +80,28 @@ export default function MobileTicker({ lines }: { lines: FallItem[] }) {
     };
   }, [mounted, lines]);
 
-  if (!mounted || !lines.length) return null;
-  const half = Math.ceil(lines.length / 2);
+  if (!mounted || !items.length) return null;
+  const half = Math.ceil(items.length / 2);
   return createPortal(
     <div ref={box} className="mw md:hidden" aria-hidden="true">
       <style>{css}</style>
-      <Stream items={lines.slice(0, half)} side="left" />
-      <Stream items={lines.slice(half)} side="right" />
+      <Stream items={items.slice(0, half)} side="left" />
+      <Stream items={items.slice(half)} side="right" />
     </div>,
     document.body
   );
 }
 
 const css = `
-.mw{position:fixed;left:0;right:0;top:90px;bottom:0;z-index:20;overflow:hidden;pointer-events:none;transition:opacity 1.2s ease;-webkit-mask:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+.mw{position:fixed;left:0;right:0;top:44px;bottom:0;z-index:5;overflow:hidden;pointer-events:none;transition:opacity 1.2s ease;-webkit-mask:linear-gradient(#000 85%,transparent);mask:linear-gradient(#000 85%,transparent)}
 .mw-svg{position:absolute;top:0;opacity:.6}
-.mw-left{left:0}
-.mw-right{right:0}
+.mw-left{left:10px}
+.mw-right{right:10px}
+.mw-svg{clip-path:inset(0 0 100% 0)}
+body:has(main.mz-ready) .mw-svg{animation:mw-drip 7s cubic-bezier(.35,.1,.65,.9) 0s both}
+body:has(main.mz-ready) .mw::before,body:has(main.mz-ready) .mw::after{content:"";position:absolute;left:19px;top:0;width:7px;height:11px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:#00ff00;animation:mw-drop 7s cubic-bezier(.35,.1,.65,.9) 0s both}
+body:has(main.mz-ready) .mw::after{left:auto;right:19px;animation-delay:0s}
+.mw-right{animation-delay:0s!important}
+@keyframes mw-drip{from{clip-path:inset(0 0 1400px 0)}to{clip-path:inset(0 0 calc(1400px - 100vh) 0)}}
+@keyframes mw-drop{0%{top:0;opacity:0}8%{opacity:1}90%{opacity:1}100%{top:100vh;opacity:0}}
 `;
