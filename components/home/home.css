@@ -4485,3 +4485,650 @@ header.sticky.top-0 .mz-nav::after { display: none !important; content: none !im
 }
 /* smooth-scroll-owner: JS handles smooth scrolling, so the browser's must be off */
 html { scroll-behavior: auto !important; }
+
+/* ---------- neat buttons: homepage series (phones) ---------- */
+@media (max-width: 899px) {
+  .series-toggle-wrap .series-toggle {
+    width: fit-content !important;
+    max-width: 84vw !important;
+    padding: 0.45rem 1rem !important;
+    gap: 0.5rem !important;
+    border-width: 2px !important;
+    box-shadow: 2px 2px 0 #000 !important;
+  }
+  .series-toggle span,
+  .series-picker .mz-tab > span:not(.mz-tab-no):not(.mz-tab-count) {
+    font-size: 0.92rem !important;
+    line-height: 1.15 !important;
+    letter-spacing: 0.03em !important;
+  }
+  .series-picker .mz-tab {
+    padding: 0.4rem 0.9rem !important;
+    max-width: 84vw !important;
+  }
+}
+
+/* ===== splash v12: kinetic scenes, 90-degree word chain, drip exit ===== */
+.mzk {
+  background: transparent;
+  overflow: hidden;
+  animation: none !important;
+}
+.mzk .mz-sp-blob { display: none !important; }
+.mzk .mz-s-skip { color: #fff; opacity: 0.55; z-index: 5; }
+.mzk-go .mz-s-skip, .mzk-skip .mz-s-skip { opacity: 0; transition: opacity 0.2s; }
+
+/* black cover: solid during the intro, gone when the drips start */
+.mzk-base { position: absolute; inset: 0; z-index: 0; background: #000; }
+.mzk-go .mzk-base, .mzk-skip .mzk-base { visibility: hidden; }
+
+/* drip columns: taller than the screen, so their rounded ends stay hidden until the exit */
+.mzk-cols {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: flex-start;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mzk-col {
+  flex: var(--fw) 1 0%;
+  margin-right: -1px;
+  height: calc(100dvh + var(--tail));
+  background: #000;
+  border-radius: 0 0 999px 999px;
+  will-change: transform;
+}
+.mzk-go .mzk-col {
+  animation: mzk-col-up var(--cu) cubic-bezier(0.55, 0, 0.25, 1) var(--cd) forwards;
+}
+.mzk-skip .mzk-col {
+  animation: mzk-col-up calc(var(--cu) * 0.55) cubic-bezier(0.55, 0, 0.25, 1) calc(var(--cd) * 0.4) forwards;
+}
+@keyframes mzk-col-up { to { transform: translateY(-101%); } }
+
+.mzk-clip { position: absolute; inset: 0; overflow: hidden; z-index: 1; }
+.mzk-skip .mzk-clip { opacity: 0; transition: opacity 0.2s ease; }
+
+/* each scene is only visible during its own time window */
+.mzk-scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  visibility: hidden;
+  animation:
+    mzk-show var(--dur) linear var(--s) both,
+    mzk-wipein 0.3s cubic-bezier(0.7, 0, 0.2, 1) var(--s) both,
+    mzk-wipeout 0.3s cubic-bezier(0.7, 0, 0.2, 1) var(--we) forwards;
+}
+@keyframes mzk-show { 0%, 100% { visibility: visible; } }
+@keyframes mzk-wipein {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes mzk-wipeout {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(0 0 0 100%); }
+}
+
+.mzk-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 1.25rem;
+  text-align: center;
+}
+.mzk-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 0.28em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.mzk-side {
+  position: absolute;
+  right: 6%;
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  gap: 0.5em;
+  writing-mode: vertical-rl;
+  letter-spacing: 0.2em;
+  line-height: 1;
+}
+
+.mzk-m { display: inline-block; overflow: hidden; padding: 0.06em 0.04em; }
+.mzk-nm { display: inline-block; padding: 0.06em 0.04em; }
+
+/* whole-word entrance + exit */
+.mzk-w {
+  display: inline-block;
+  line-height: 1.02;
+  animation:
+    mzk-in 0.55s cubic-bezier(0.2, 0.9, 0.1, 1) var(--d) both,
+    mzk-out 0.3s cubic-bezier(0.6, 0, 0.9, 0.4) var(--e) forwards;
+}
+@keyframes mzk-in {
+  from { translate: var(--itx) var(--ity); rotate: var(--ir); scale: var(--is); opacity: 0; }
+  to { translate: 0% 0%; rotate: 0deg; scale: 1; opacity: 1; }
+}
+@keyframes mzk-out {
+  from { translate: 0% 0%; rotate: 0deg; scale: 1; opacity: 1; }
+  to { translate: var(--otx) var(--oty); rotate: var(--or); scale: var(--os); opacity: 0; }
+}
+
+/* letter-by-letter builds */
+.mzk-lw { animation: mzk-out 0.3s cubic-bezier(0.6, 0, 0.9, 0.4) var(--e) forwards; }
+.mzk-ch {
+  display: inline-block;
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.2, 1);
+  animation-delay: calc(var(--d) + var(--ci) * 0.035s);
+  animation-fill-mode: both;
+}
+.mzk-c-drop { animation-name: mzk-c-drop; animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1); }
+.mzk-c-flip { animation-name: mzk-c-flip; transform-origin: 50% 100%; }
+.mzk-c-blur { animation-name: mzk-c-blur; }
+.mzk-c-wave { animation-name: mzk-c-wave; }
+.mzk-c-stretch { animation-name: mzk-c-stretch; transform-origin: 50% 100%; }
+.mzk-c-zoom { animation-name: mzk-c-zoom; }
+@keyframes mzk-c-drop { from { opacity: 0; translate: 0 -1.1em; } to { opacity: 1; translate: 0 0; } }
+@keyframes mzk-c-flip {
+  from { opacity: 0; transform: perspective(500px) rotateX(-95deg); }
+  to { opacity: 1; transform: perspective(500px) rotateX(0deg); }
+}
+@keyframes mzk-c-blur { from { opacity: 0; filter: blur(14px); scale: 1.5; } to { opacity: 1; filter: blur(0); scale: 1; } }
+@keyframes mzk-c-wave { from { opacity: 0; translate: 0 0.9em; scale: 0.8; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes mzk-c-stretch { from { opacity: 0; scale: 1 0; } to { opacity: 1; scale: 1 1; } }
+@keyframes mzk-c-zoom { from { opacity: 0; scale: 3; } to { opacity: 1; scale: 1; } }
+
+.mzk-it { font-style: italic; }
+.mzk-up { text-transform: uppercase; letter-spacing: 0.02em; -webkit-text-stroke: 0.02em currentColor; paint-order: stroke fill; }
+.mzk-bar { display: block; width: 5.5em; height: 0.22em; margin-top: 0.2em; }
+
+/* ---- chain: word turns 90deg, next slides out of its end ---- */
+.mzk-chain {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  grid-template-rows: auto auto auto;
+  justify-content: center;
+  font-size: min(8vw, 7vh, 5rem);
+  line-height: 1;
+}
+.mzk-ch-from { grid-area: 1 / 1; writing-mode: vertical-rl; }
+.mzk-ch-around {
+  grid-area: 2 / 1 / 3 / 3;
+  align-self: start;
+  font-size: 1.5em;
+  overflow: hidden;
+  padding: 0.08em 0.05em;
+}
+.mzk-ch-the { grid-area: 2 / 3; align-self: start; writing-mode: vertical-rl; }
+.mzk-ch-world {
+  grid-area: 3 / 1 / 4 / 4;
+  justify-self: center;
+  font-size: 2.6em;
+  overflow: hidden;
+  padding: 0.06em 0.05em;
+  margin-top: 0.1em;
+}
+.mzk-ch-world .mzk-cs { letter-spacing: 0.03em; }
+
+/* turn: starts lying horizontal, rotates 90deg into place */
+.mzk-cr {
+  display: inline-block;
+  opacity: 0;
+  animation: mzk-cr-in 0.8s cubic-bezier(0.2, 0.9, 0.1, 1) var(--d) both;
+}
+@keyframes mzk-cr-in {
+  from { opacity: 0; rotate: -90deg; scale: 0.6; }
+  35% { opacity: 1; }
+  to { opacity: 1; rotate: 0deg; scale: 1; }
+}
+/* slide: comes out of the previous word's end, inside a mask */
+.mzk-cs {
+  display: inline-block;
+  opacity: 0;
+  animation: mzk-cs-l 0.7s cubic-bezier(0.2, 0.9, 0.1, 1) var(--d) both;
+}
+.mzk-cs-r { animation-name: mzk-cs-r; animation-duration: 0.85s; }
+@keyframes mzk-cs-l { from { opacity: 1; translate: -105% 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes mzk-cs-r { from { opacity: 1; translate: 105% 0; } to { opacity: 1; translate: 0 0; } }
+
+/* greetings */
+.mzk-hello {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3rem;
+  margin: -1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mzk-hello li {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(1.6rem, 5vw, 2.6rem);
+  color: #fff;
+  opacity: 0;
+  animation: mzk-hi 1s ease both;
+}
+.mzk-hello li:nth-child(even) { color: var(--pink, #d63aa6); }
+@keyframes mzk-hi {
+  0% { opacity: 0; transform: translateY(0.5em) scale(0.95); }
+  25%, 70% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-0.5em); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mzk-w, .mzk-ch, .mzk-cr, .mzk-cs { animation: none !important; opacity: 1; translate: none; }
+  .mzk-scene { animation: none !important; }
+}
+/* ===== splash v13: smooth drip exit + bounce letters ===== */
+/* one continuous upward motion: accelerates, never slows or stops at the end, shorter stagger */
+@keyframes mzk-col-up2 {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, -103%, 0); }
+}
+.mzk.mzk-go .mzk-col {
+  animation: mzk-col-up2 calc(var(--cu) * 0.75) cubic-bezier(0.4, 0, 0.9, 0.7) calc(var(--cd) * 0.6) forwards;
+  backface-visibility: hidden;
+}
+.mzk.mzk-skip .mzk-col {
+  animation: mzk-col-up2 calc(var(--cu) * 0.5) cubic-bezier(0.4, 0, 0.9, 0.7) calc(var(--cd) * 0.3) forwards;
+}
+
+/* bounce: letters fall in squashed, overshoot, settle */
+.mzk-c-bounce {
+  animation-name: mzk-c-bounce;
+  animation-duration: 0.75s;
+  animation-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+  animation-delay: calc(var(--d) + var(--ci) * 0.07s);
+  transform-origin: 50% 100%;
+}
+@keyframes mzk-c-bounce {
+  0%   { opacity: 0; translate: 0 -1.3em; scale: 1.5 0.6; rotate: -18deg; }
+  45%  { opacity: 1; translate: 0 0.08em; scale: 0.9 1.15; rotate: 4deg; }
+  70%  { translate: 0 -0.1em; scale: 1.04 0.97; rotate: -2deg; }
+  100% { opacity: 1; translate: 0 0; scale: 1 1; rotate: 0deg; }
+}
+/* ===== splash v14: smooth drip start, chain margin fix, splat letters ===== */
+
+/* --- drip exit: all columns pre-promoted, even stagger, smooth start AND end --- */
+.mzk-col { transform: translate3d(0, 0, 0); will-change: transform; backface-visibility: hidden; }
+@keyframes mzk-col-up3 {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, -104%, 0); }
+}
+.mzk.mzk-go .mzk-col {
+  animation: mzk-col-up3 calc(var(--cu) * 0.85) cubic-bezier(0.55, 0, 0.45, 1) calc(var(--cd) * 0.35) forwards;
+}
+.mzk.mzk-skip .mzk-col {
+  animation: mzk-col-up3 calc(var(--cu) * 0.5) cubic-bezier(0.55, 0, 0.45, 1) calc(var(--cd) * 0.2) forwards;
+}
+.mzk.mzk-go .mzk-clip { opacity: 0; transition: opacity 0.25s ease; }
+
+/* --- chain: FROM and "around" share the same left margin --- */
+.mzk-chain { grid-template-columns: 1.1em auto auto; justify-content: center; }
+.mzk-ch-from { justify-self: start; width: 1.1em; }
+.mzk-ch-around { justify-self: start; grid-area: 2 / 1 / 3 / 3; }
+.mzk-ch-the { justify-self: start; }
+
+/* --- CREATIVITY: splat letters, then a live wobble --- */
+.mzk-c-splat {
+  --sx: -1.6em; --sy: -1.4em; --sr: -40deg;
+  transform-origin: 50% 80%;
+  text-shadow: 0.045em 0.045em 0 #fff;
+  animation:
+    mzk-c-splat 0.6s cubic-bezier(0.2, 1.3, 0.3, 1) calc(var(--d) + var(--ci) * 0.04s) both,
+    mzk-c-wob 0.9s ease-in-out calc(var(--d) + 0.9s + var(--ci) * 0.04s) infinite alternate;
+}
+.mzk-c-splat:nth-child(3n + 2) { --sx: 1.4em; --sy: 1.2em; --sr: 35deg; }
+.mzk-c-splat:nth-child(3n)     { --sx: 0em;   --sy: 1.8em; --sr: -20deg; }
+@keyframes mzk-c-splat {
+  0%   { opacity: 0; translate: var(--sx) var(--sy); rotate: var(--sr); scale: 2.4; }
+  60%  { opacity: 1; }
+  100% { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; }
+}
+@keyframes mzk-c-wob {
+  from { rotate: 0deg;    translate: 0 0; }
+  to   { rotate: 2.5deg;  translate: 0 -0.03em; }
+}
+/* ===== splash v15: pre-scheduled smooth drip, staircase chain, subtle Creativity ===== */
+
+/* --- exit: the drip is queued from page load, so nothing has to start at the last moment --- */
+@keyframes mzk-col-up4 {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, -104%, 0); }
+}
+.mzk.mzk-in .mzk-col,
+.mzk.mzk-go .mzk-col {
+  animation: mzk-col-up4 calc(var(--cu) * 0.8) cubic-bezier(0.45, 0.05, 0.85, 0.5) calc(var(--xd, 6s) + var(--cd) * 0.3) both;
+}
+.mzk.mzk-skip .mzk-col {
+  animation: mzk-col-up4 calc(var(--cu) * 0.5) cubic-bezier(0.45, 0.05, 0.85, 0.5) calc(var(--cd) * 0.2) both;
+}
+/* no whole-screen opacity fade at the start (it forced a repaint of everything) */
+.mzk.mzk-go .mzk-clip { opacity: 1 !important; transition: none !important; }
+/* black base also leaves on schedule */
+@keyframes mzk-base-off { to { visibility: hidden; } }
+.mzk-base { animation: mzk-base-off 0.01s linear calc(var(--xd, 6s) + 0.02s) forwards; }
+
+/* --- chain: each word starts exactly where the previous one ends ---
+   FROM (down) -> around (right, same left margin) -> the (down, at around's tail) -> WORLD (right, at the tail of 'the') */
+.mzk-chain {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  grid-template-rows: auto auto auto;
+  justify-content: center;
+  justify-items: start;
+  align-items: start;
+  gap: 0;
+  font-size: min(6.2vw, 6.4vh, 5rem);
+  line-height: 1;
+}
+.mzk-ch-from   { grid-area: 1 / 1; justify-self: start; width: auto; writing-mode: vertical-rl; }
+.mzk-ch-around { grid-area: 2 / 1; justify-self: start; }
+.mzk-ch-the    { grid-area: 2 / 2; justify-self: start; align-self: start; writing-mode: vertical-rl; }
+.mzk-ch-world  { grid-area: 3 / 2; justify-self: start; font-size: 2.3em; margin-top: 0; }
+.mzk-chain .mzk-cr { animation: mzk-cr-in 0.55s cubic-bezier(0.2, 0.9, 0.1, 1) var(--d) both; }
+.mzk-chain .mzk-cs { animation-duration: 0.5s; }
+
+/* --- CREATIVITY: subtle, elegant, soft blur-in letter by letter --- */
+.mzk-soft {
+  text-transform: none;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  -webkit-text-stroke: 0;
+}
+.mzk-soft .mzk-c-blur {
+  animation-name: mzk-c-soft;
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-delay: calc(var(--d) + var(--ci) * 0.045s);
+}
+@keyframes mzk-c-soft {
+  from { opacity: 0; filter: blur(10px); translate: 0 0.25em; scale: 1.08; }
+  to   { opacity: 1; filter: blur(0);    translate: 0 0;      scale: 1; }
+}
+/* ===== splash v16: "the" level with "around", shutter-blinds exit ===== */
+
+/* --- chain: "the" is horizontal, on the same baseline as "around" --- */
+.mzk-chain { align-items: start; }
+.mzk-ch-around { grid-area: 2 / 1; justify-self: start; align-self: baseline; font-size: 1.5em; }
+.mzk-ch-the {
+  grid-area: 2 / 2;
+  justify-self: start;
+  align-self: baseline;
+  writing-mode: horizontal-tb !important;
+  font-size: 1.5em;
+  padding: 0.08em 0.05em 0.08em 0.12em;
+}
+/* WORLD emerges from under the tail of "the" (right edge of the row) */
+.mzk-ch-world { grid-area: 3 / 1 / 4 / 3; justify-self: end; }
+
+/* --- exit: shutter blinds. Every column shrinks to nothing from its centre, odd ones flash pink first --- */
+@keyframes mzk-blind-b {
+  0%   { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+@keyframes mzk-blind-p {
+  0%   { transform: scaleX(1); background-color: #000; }
+  30%  { transform: scaleX(1); background-color: var(--pink, #d63aa6); }
+  100% { transform: scaleX(0); background-color: var(--pink, #d63aa6); }
+}
+.mzk-col {
+  border-radius: 0 !important;
+  margin-right: 0 !important;
+  transform-origin: 50% 50%;
+  transform: translate3d(0, 0, 0) scaleX(1);
+}
+.mzk.mzk-in .mzk-col,
+.mzk.mzk-go .mzk-col {
+  animation: mzk-blind-b 0.85s cubic-bezier(0.76, 0, 0.24, 1) calc(var(--xd, 6s) + var(--cd) * 0.9s) both !important;
+}
+.mzk.mzk-in .mzk-col:nth-child(odd),
+.mzk.mzk-go .mzk-col:nth-child(odd) {
+  animation: mzk-blind-p 0.95s cubic-bezier(0.76, 0, 0.24, 1) calc(var(--xd, 6s) + var(--cd) * 0.9s) both !important;
+}
+.mzk.mzk-skip .mzk-col {
+  animation: mzk-blind-b 0.5s cubic-bezier(0.76, 0, 0.24, 1) calc(var(--cd) * 0.3s) both !important;
+}
+/* ===== splash v17: "the" hugs "around", mixed-lettering CREATIVITY ===== */
+
+/* --- chain: WORLD no longer takes part in the grid, so "the" starts right at the d --- */
+.mzk-chain {
+  position: relative;
+  grid-template-columns: max-content max-content;
+  column-gap: 0;
+  padding-bottom: 2.6em;
+}
+.mzk-ch-around { padding-right: 0.02em; }
+.mzk-ch-the { padding: 0.08em 0.05em 0.08em 0.02em; }
+.mzk-ch-world {
+  position: absolute;
+  grid-area: auto;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  justify-self: auto;
+  white-space: nowrap;
+}
+
+/* --- CREATIVITY: bold + hairline caps with an oversized script R, like the reference --- */
+.mzk-mix {
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.15;
+  -webkit-text-stroke: 0;
+  white-space: nowrap;
+}
+.mzk-mix .mzk-ch { --ty: 0em; --rt: 0deg; display: inline-block; }
+.mzk-mix .mzk-ch:nth-child(3n + 1) { --ty: -0.025em; --rt: -2deg; }
+.mzk-mix .mzk-ch:nth-child(3n + 2) { --ty: 0.02em;  --rt: 1.5deg; }
+.mzk-mix .mzk-ch:nth-child(3n)     { --ty: -0.01em; --rt: -1deg; }
+/* the script R: big, tucked into its neighbours */
+.mzk-mix .mzk-ch:nth-child(2) {
+  font-size: 1.9em;
+  line-height: 0.6;
+  margin: 0 -0.3em 0 -0.16em;
+  position: relative;
+  z-index: 2;
+  --ty: 0.04em;
+  --rt: -4deg;
+}
+
+.mzk-c-mix {
+  animation-duration: 0.8s;
+  animation-timing-function: cubic-bezier(0.2, 1.2, 0.3, 1);
+  animation-delay: calc(var(--d) + var(--ci) * 0.07s);
+  animation-fill-mode: both;
+  transform-origin: 50% 100%;
+}
+.mzk-c-mix:nth-child(odd)  { animation-name: mzk-mix-up; }
+.mzk-c-mix:nth-child(even) { animation-name: mzk-mix-dn; }
+.mzk-c-mix:nth-child(2) {
+  animation-name: mzk-mix-write;
+  animation-duration: 1s;
+  animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+}
+@keyframes mzk-mix-up {
+  from { opacity: 0; translate: 0 -1.2em; rotate: -24deg; scale: 1 1.7; }
+  60%  { opacity: 1; translate: 0 0.06em; rotate: 4deg;  scale: 1 0.92; }
+  to   { opacity: 1; translate: 0 var(--ty); rotate: var(--rt); scale: 1 1; }
+}
+@keyframes mzk-mix-dn {
+  from { opacity: 0; translate: 0 1.2em; rotate: 24deg; scale: 1.5 0.5; }
+  60%  { opacity: 1; translate: 0 -0.06em; rotate: -4deg; scale: 0.95 1.06; }
+  to   { opacity: 1; translate: 0 var(--ty); rotate: var(--rt); scale: 1 1; }
+}
+/* the script R is "written" left to right */
+@keyframes mzk-mix-write {
+  from { opacity: 1; clip-path: inset(-20% 100% -20% -10%); rotate: -8deg; translate: 0 var(--ty); }
+  to   { opacity: 1; clip-path: inset(-20% -30% -20% -10%); rotate: var(--rt); translate: 0 var(--ty); }
+}
+/* ===== splash v18: diffuse chain exit, curved double curtain, CREATIVITY ===== */
+
+/* --- WORLD (the whole chain scene) diffuses: blur + fade + slight grow --- */
+@keyframes mzk-diffuse { to { opacity: 0; filter: blur(22px); scale: 1.15; } }
+.mzk-scene:has(.mzk-chain) {
+  animation:
+    mzk-show var(--dur) linear var(--s) both,
+    mzk-wipein 0.3s cubic-bezier(0.7, 0, 0.2, 1) var(--s) both,
+    mzk-diffuse 0.4s ease-in var(--we) forwards;
+}
+
+/* --- exit: a curved black curtain lifts, a pink one follows, the page appears --- */
+.mzk-col { display: none !important; }
+
+.mzk .mzk-base,
+.mzk .mzk-cols {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  bottom: -16vh;                       /* the curved edge starts off-screen */
+  border-radius: 0 0 50% 50% / 0 0 16vh 16vh;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.mzk .mzk-base { background: #000; z-index: 0; visibility: visible !important; }
+.mzk .mzk-cols { background: var(--pink, #d63aa6); z-index: -1; overflow: visible; display: block; }
+
+@keyframes mzk-curtain {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, -101%, 0); }
+}
+.mzk.mzk-in .mzk-base, .mzk.mzk-go .mzk-base {
+  animation: mzk-curtain 1.05s cubic-bezier(0.76, 0, 0.24, 1) var(--xd, 6s) both !important;
+}
+.mzk.mzk-in .mzk-cols, .mzk.mzk-go .mzk-cols {
+  animation: mzk-curtain 1.05s cubic-bezier(0.76, 0, 0.24, 1) calc(var(--xd, 6s) + 0.16s) both !important;
+}
+.mzk.mzk-skip .mzk-base {
+  animation: mzk-curtain 0.6s cubic-bezier(0.76, 0, 0.24, 1) both !important;
+}
+.mzk.mzk-skip .mzk-cols {
+  animation: mzk-curtain 0.6s cubic-bezier(0.76, 0, 0.24, 1) 0.08s both !important;
+}
+
+/* --- CREATIVITY: elegant italic serif, letters rise out of a blur, underline drawn after --- */
+.mzk-nice {
+  position: relative;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  padding-bottom: 0.14em;
+  -webkit-text-stroke: 0;
+}
+.mzk-nice .mzk-ch {
+  animation-name: mzk-nice-in;
+  animation-duration: 0.9s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-delay: calc(var(--d) + var(--ci) * 0.06s);
+  animation-fill-mode: both;
+  transform-origin: 50% 100%;
+}
+@keyframes mzk-nice-in {
+  from { opacity: 0; translate: 0 0.5em; rotate: 6deg; filter: blur(8px); }
+  to   { opacity: 1; translate: 0 0;     rotate: 0deg; filter: blur(0); }
+}
+.mzk-nice::after {
+  content: "";
+  position: absolute;
+  left: 4%; right: 4%; bottom: 0.03em;
+  height: 0.04em;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: mzk-nice-line 0.8s cubic-bezier(0.7, 0, 0.2, 1) calc(var(--d) + 0.9s) forwards;
+}
+@keyframes mzk-nice-line { to { transform: scaleX(1); } }
+/* ===== splash v19: CREATIVITY, mixed hand-lettering + stamp / wipe / pen animation ===== */
+.mzk-ink {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  line-height: 1;
+  padding: 0.12em 0.14em;
+}
+.mzk-ink-l {
+  --dl: calc(var(--d) + var(--ci) * 0.065s);
+  display: inline-block;
+  line-height: 1;
+  opacity: 0;
+  transform-origin: 50% 85%;
+  text-shadow: 0.045em 0.055em 0 #fff;
+  will-change: transform;
+}
+
+/* bold letters: stamped down hard, then breathe */
+.mzk-ink-l[data-k="b"] {
+  animation:
+    mzk-ink-stamp 0.6s cubic-bezier(0.2, 1.3, 0.3, 1) var(--dl) both,
+    mzk-ink-float calc(2.2s + var(--ci) * 0.13s) ease-in-out calc(var(--dl) + 1.5s) infinite alternate;
+}
+/* hairline letters: wiped in from the top, stretched, then they snap to height */
+.mzk-ink-l[data-k="t"] {
+  animation:
+    mzk-ink-drop 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) var(--dl) both,
+    mzk-ink-float calc(2.2s + var(--ci) * 0.13s) ease-in-out calc(var(--dl) + 1.5s) infinite alternate;
+}
+/* script R: written left to right like a pen stroke */
+.mzk-ink-l[data-k="s"] {
+  animation:
+    mzk-ink-write 1.1s cubic-bezier(0.5, 0, 0.2, 1) var(--dl) both,
+    mzk-ink-float 2.6s ease-in-out calc(var(--dl) + 1.6s) infinite alternate;
+}
+
+@keyframes mzk-ink-stamp {
+  0%   { opacity: 0; translate: 0 -0.6em; scale: 2.4; rotate: calc(var(--rt) - 14deg); }
+  55%  { opacity: 1; translate: 0 0.05em; scale: 0.92; rotate: calc(var(--rt) + 3deg); }
+  100% { opacity: 1; translate: 0 var(--dy); scale: 1; rotate: var(--rt); }
+}
+@keyframes mzk-ink-drop {
+  0%   { opacity: 1; clip-path: inset(0 0 100% 0); translate: 0 -0.5em; scale: 1 1.35; rotate: var(--rt); }
+  60%  { opacity: 1; clip-path: inset(-20% -20% -20% -20%); translate: 0 0.04em; scale: 1 0.97; rotate: var(--rt); }
+  100% { opacity: 1; clip-path: inset(-20% -20% -20% -20%); translate: 0 var(--dy); scale: 1 1; rotate: var(--rt); }
+}
+@keyframes mzk-ink-write {
+  0%   { opacity: 1; clip-path: inset(-30% 100% -30% -20%); translate: 0 var(--dy); rotate: calc(var(--rt) - 10deg); }
+  100% { opacity: 1; clip-path: inset(-30% -40% -30% -20%); translate: 0 var(--dy); rotate: var(--rt); }
+}
+@keyframes mzk-ink-float {
+  from { translate: 0 var(--dy); rotate: var(--rt); }
+  to   { translate: 0 calc(var(--dy) - 0.035em); rotate: calc(var(--rt) + 1deg); }
+}
+
+/* one white slash sweeps across the whole word after it lands */
+.mzk-ink::after {
+  content: "";
+  position: absolute;
+  top: -12%; bottom: -12%; left: 0;
+  width: 0.06em;
+  background: #fff;
+  opacity: 0;
+  transform: skewX(-18deg);
+  pointer-events: none;
+  animation: mzk-ink-slash 0.75s cubic-bezier(0.6, 0, 0.3, 1) calc(var(--d) + 1.25s) both;
+}
+@keyframes mzk-ink-slash {
+  0%   { opacity: 1; translate: 0 0; }
+  85%  { opacity: 1; }
+  100% { opacity: 0; translate: 9.5em 0; }
+}
+/* ===== splash v20: IDEAS in ink lettering (pink shadow), readable letters ===== */
+.mzk-inkw-ideas .mzk-ink-l { text-shadow: 0.05em 0.06em 0 var(--pink, #d63aa6); }
+.mzk-inkw-ideas.mzk-ink::after { background: var(--pink, #d63aa6); }
+.mzk-ink-l { letter-spacing: 0.01em; }
+/* ===== splash v20: IDEAS in ink lettering (pink shadow), readable letters ===== */
+.mzk-inkw-ideas .mzk-ink-l { text-shadow: 0.05em 0.06em 0 var(--pink, #d63aa6); }
+.mzk-inkw-ideas.mzk-ink::after { background: var(--pink, #d63aa6); }
+.mzk-ink-l { letter-spacing: 0.01em; }

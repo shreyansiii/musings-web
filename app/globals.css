@@ -878,3 +878,28 @@ button[style*="background: var(--ink)"]:hover,
   pointer-events: none; z-index: 40; transition: opacity 0.9s ease;
 }
 #map-section { z-index: 50; }
+
+/* ---------- neat buttons: piece page menu panel (phones) ---------- */
+@media (max-width: 639px) {
+  header.piece-bar div:has(> a[href="/about"]) {
+    width: min(74vw, 15rem) !important;
+    padding: 0.4rem !important;
+    gap: 0.3rem !important;
+    border: 2px solid #000 !important;
+    border-radius: 1rem !important;
+    box-shadow: 3px 3px 0 #000 !important;
+  }
+  header.piece-bar div:has(> a[href="/about"]) > * { width: 100% !important; margin: 0 !important; }
+  header.piece-bar div:has(> a[href="/about"]) a,
+  header.piece-bar div:has(> a[href="/about"]) button {
+    padding: 0.35rem 0.7rem !important;
+    font-size: 0.8rem !important;
+    border-width: 1.5px !important;
+    box-shadow: 1.5px 1.5px 0 #000 !important;
+  }
+  header.piece-bar > button,
+  header.piece-bar button[aria-expanded]:not(.piece-bar-series button) {
+    padding: 0.3rem 0.8rem !important;
+    font-size: 0.8rem !important;
+  }
+}
