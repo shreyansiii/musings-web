@@ -7,3 +7,6 @@
 *.bak-*
 *-backup
 *.old-backup
+
+*.bak*
+*backup*
