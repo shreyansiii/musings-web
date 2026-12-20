@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -367,7 +367,7 @@ const inkBold = InkBold({
 
 const inkThin = InkThin({
   subsets: ["latin"],
-  axes: ["opsz"],
+  axes: ["opsz"], weight: "variable",
   style: ["normal"],
   display: "swap",
 });
@@ -886,7 +886,7 @@ export default function Splash({
 // });
 
 // const inkBold = InkBold({ weight: "400", subsets: ["latin"], display: "swap" });
-// const inkThin = InkThin({ subsets: ["latin"], axes: ["opsz"], style: ["normal"], display: "swap" });
+// const inkThin = InkThin({ subsets: ["latin"], axes: ["opsz"], weight: "variable", style: ["normal"], display: "swap" });
 // const inkScript = InkScript({ weight: "400", subsets: ["latin"], display: "swap" });
 
 // type InkLetter = { ch: string; k: "b" | "t" | "s"; f: string; fs: number; dy: number; rt: number; ml?: number; mr?: number };

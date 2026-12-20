@@ -1,4 +1,4 @@
-import Waterfall from "./Waterfall";
+﻿import Waterfall from "./Waterfall";
 import HeroPhotos from "./HeroPhotos";
 import Tagline from "./Tagline";
 import FlickerText from "./FlickerText";
@@ -51,7 +51,7 @@ export default function Masthead({
             </h1>
             <p
               className={`mz-rise mz-news-by ${titleFont.className}`}
-              style={{ animationDelay: "1.4s" }}
+              style={{ animationDelay: "0.4s" }}
             >
               BY SHREYANSI
             </p>
@@ -59,11 +59,11 @@ export default function Masthead({
         </div>
 
         {/* one pen line, the sentence written along it */}
-        <FlickerText><Tagline start={2.2} /></FlickerText>
+        <FlickerText><Tagline start={0.6} /></FlickerText>
 
         <div
           className="mz-rise mz-rule mx-auto mt-8 sm:mt-10"
-          style={{ animationDelay: "3.3s" }}
+          style={{ animationDelay: "1.6s" }}
         />
 
         <MobileTicker lines={fallLines} />
@@ -73,3 +73,4 @@ export default function Masthead({
     </section>
   );
 }
+

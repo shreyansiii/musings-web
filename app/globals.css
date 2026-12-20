@@ -903,3 +903,16 @@ button[style*="background: var(--ink)"]:hover,
     font-size: 0.8rem !important;
   }
 }
+/* splash: bolder hairline letters */
+.mzk-ink-l[data-k="t"] {
+  font-weight: 600;
+}
+
+/* splash: thicker line-like letters (CREATIVITY + IDEAS) */
+.mzk-ink-l[data-k="t"] {
+  font-weight: 800;
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 6;
+  -webkit-text-stroke: 0.025em currentColor;
+  paint-order: stroke fill;
+}

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { subscribeToNewsletter } from "@/lib/api";
@@ -92,7 +92,7 @@ export default function SubscribeModal({
             <button
               type="submit"
               disabled={status === "loading"}
-              className="mz-solid text-sm px-4 py-3.5 rounded-full disabled:opacity-50"
+              className="mz-solid mz-sub-btn rounded-full disabled:opacity-50"
             >
               {status === "loading" ? "Subscribing\u2026" : "Subscribe"}
             </button>
