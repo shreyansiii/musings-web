@@ -5195,5 +5195,5 @@ html { scroll-behavior: auto !important; }
 /* hp3 smooth: keep the map and cards on the GPU, no flicker */
 .hp3-map{will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-style:flat}
 .hp3-card{will-change:opacity,transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.hp3-sticky{contain:layout paint}
+
 @media (prefers-reduced-motion:no-preference){.hp3-card{transition-timing-function:cubic-bezier(.22,.8,.2,1)}}
