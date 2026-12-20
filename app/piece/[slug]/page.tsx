@@ -172,7 +172,7 @@ export async function generateMetadata({
     .replace(/\s+/g, " ")
     .trim();
   const description = [piece.subtitle, text].filter(Boolean).join(" - ").slice(0, 160);
-  const images = piece.cover_image ? [piece.cover_image] : undefined;
+  const images = piece.cover_image ? [piece.cover_image] : ["/og.png"];
   return {
     title: piece.title,
     description,

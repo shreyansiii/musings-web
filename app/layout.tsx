@@ -51,8 +51,10 @@ const body = Figtree({
 // musings-seo
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://musingsbyshreyansi.vercel.app";
 const SITE_NAME = "Musings by Shreyansi";
+const SITE_TITLE = "Musings By Shreyansi - An Indie Magazine";
+const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: SITE_TITLE };
 const SITE_DESC =
-  "Musings by Shreyansi is an online magazine of stories, interviews and ideas on fashion, street culture, music, spirituality and sports.";
+  "An Independent Multimedia Magazine for unique creative perspectives from around the world. Exploring and celebrating wired, weird & flawed beauty.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -67,7 +69,7 @@ const jsonLd = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: SITE_NAME, template: "%s | " + SITE_NAME },
+  title: { default: SITE_TITLE, template: "%s | " + SITE_NAME },
   description: SITE_DESC,
   applicationName: SITE_NAME,
   keywords: [
@@ -88,12 +90,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: SITE_NAME,
+    title: SITE_TITLE,
+    images: [OG_IMAGE],
     description: SITE_DESC,
     url: "/",
     locale: "en_US",
   },
-  twitter: { card: "summary_large_image", title: SITE_NAME, description: SITE_DESC },
+  twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESC, images: ["/og.png"] },
   robots: {
     index: true,
     follow: true,
