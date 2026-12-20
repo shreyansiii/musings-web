@@ -245,7 +245,7 @@ export default function HotPicks({ pieces }: { pieces: ContentPiece[] }) {
     };
   }, [n]);
 
-  if (!n) return null;
+  if (!n) return apiCards === null && !failed ? <div aria-hidden="true" style={{ minHeight: "80svh" }} /> : null;
 
   const jumpTo = (i: number) => {
     const sec = sectionRef.current;

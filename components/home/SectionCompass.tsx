@@ -210,6 +210,7 @@ const css = `
 .sc-ink{stroke-dasharray:640;animation:sc-ink 1.1s ease both}
 .sc-art{animation:sc-fade .8s ease .3s both}
 /*sc-gap*/.sc .sc-stop.sc-p0{transform:translate(-50%,calc(-100% - 10px))}.sc .sc-stop.sc-p1{transform:translate(10px,-50%)}.sc .sc-stop.sc-p2{transform:translate(-50%,10px)}.sc .sc-stop.sc-p3{transform:translate(calc(-100% - 10px),-50%)}
+/*sc-fit*/.sc .sc-dial{width:min(42vw,230px)}.sc .sc-stop{font-size:14px;padding:5px 9px}.sc .sc-stop.sc-p1{transform:translate(6px,-50%)}.sc .sc-stop.sc-p3{transform:translate(calc(-100% - 6px),-50%)}
 @keyframes sc-ink{from{stroke-dashoffset:640}}
 @keyframes sc-fade{from{opacity:0}}
 @keyframes sc-in{from{opacity:0;transform:scale(.6) rotate(-120deg)}}
