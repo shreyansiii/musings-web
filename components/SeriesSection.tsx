@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { actionLabel } from "@/lib/actionLabel";
 import { ContentPiece } from "@/lib/api";
 import { SERIES, partNumber, piecesFor } from "@/lib/series";
 
@@ -408,7 +409,7 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
                   )}
                   <div className="mt-auto pt-5 flex items-center justify-between">
                     <span className="font-display text-[0.88rem] tracking-[0.22em] uppercase">
-                      {on ? "Read" : (<><span className="lbl-d">Read</span><span className="lbl-m">Bring to front</span></>)}
+                      {on ? actionLabel(piece.content_type) : (<><span className="lbl-d">{actionLabel(piece.content_type)}</span><span className="lbl-m">Bring to front</span></>)}
                     </span>
                     <span className="mz-arrow" aria-hidden="true">&rarr;</span>
                   </div>

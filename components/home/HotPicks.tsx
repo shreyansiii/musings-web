@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { actionLabel } from "@/lib/actionLabel";
 import type { ContentPiece } from "@/lib/api";
 import { HOT_PICKS } from "@/lib/hotPicks";
 import { getHotPicks, getSeries } from "@/lib/seriesApi";
@@ -408,7 +409,7 @@ export default function HotPicks({ pieces }: { pieces: ContentPiece[] }) {
                         ))
                       ) : (
                         <Link href={href} className="hp3-chip" tabIndex={on ? 0 : -1}>
-                          Read <span aria-hidden="true">&rarr;</span>
+                          {actionLabel(first.content_type)} <span aria-hidden="true">&rarr;</span>
                         </Link>
                       )}
                     </div>
