@@ -1,6 +1,6 @@
 import HomeLogoScroll from "../components/HomeLogoScroll";
 import DimController from "../components/DimController";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Londrina_Solid,
   Russo_One,
@@ -66,6 +66,8 @@ const jsonLd = {
   inLanguage: "en",
   publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
 };
+
+export const viewport: Viewport = { themeColor: "#0000cd" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
