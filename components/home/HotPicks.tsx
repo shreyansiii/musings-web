@@ -37,7 +37,13 @@ const MAP_W = (100 * 360) / LAT_SPAN; // map width in container-height units
 const STICKY_TOP = 104;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
-function locate(place: string, i: number, n: number) {
+function locate(place: string, i: number, n: number, lat?: number | null, lon?: number | null) {
+  if (lat != null && lon != null) {
+    return {
+      x: clamp((lon + 180) / 360, 0.03, 0.97),
+      y: clamp((LAT_TOP - lat) / LAT_SPAN, 0.05, 0.95),
+    };
+  }
   const p = place.toLowerCase();
   const hit = COORDS.find(([k]) => p.includes(k));
   if (hit) {
@@ -63,7 +69,7 @@ function arc(a: { x: number; y: number }, b: { x: number; y: number }) {
   return `M${a.x * 100},${a.y * 100} Q${mx},${my - lift} ${b.x * 100},${b.y * 100}`;
 }
 
-type PickInfo = { brand?: string; place: string; title?: string; note?: string };
+type PickInfo = { brand?: string; place: string; title?: string; note?: string; lat?: number | null; lon?: number | null };
 type Card = { key: string; pick: PickInfo; parts: ContentPiece[]; title: string };
 
 export default function HotPicks({ pieces }: { pieces: ContentPiece[] }) {
@@ -91,7 +97,7 @@ export default function HotPicks({ pieces }: { pieces: ContentPiece[] }) {
           if (!parts.length) return;
           out.push({
             key: String(h.id),
-            pick: { place, brand: h.brand || undefined, note: h.note || undefined, title },
+            pick: { place, brand: h.brand || undefined, note: h.note || undefined, title, lat: h.latitude, lon: h.longitude },
             parts,
             title,
           });
@@ -251,7 +257,7 @@ export default function HotPicks({ pieces }: { pieces: ContentPiece[] }) {
     });
   };
 
-  const pts = cards.map((c, i) => locate(c.pick.place, i, n));
+  const pts = cards.map((c, i) => locate(c.pick.place, i, n, c.pick.lat, c.pick.lon));
   const cur = pts[idx];
   const s = flown ? ZOOM : 1;
   const mapTransform = flown

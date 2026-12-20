@@ -21,6 +21,8 @@ export type HotPick = {
   country: string;
   brand: string;
   note: string;
+  latitude: number | null;
+  longitude: number | null;
   series: Omit<Series, "pieces" | "count" | "order"> | null;
   piece: ContentPiece | null;
 };
