@@ -72,6 +72,25 @@ const css = `
   .pmm-panel a.mz-sm-row[data-here="true"] {
     background: linear-gradient(100deg, rgba(0,255,0,.30), rgba(0,255,0,.10));
   }
+  /* pmm touch: bigger, well-spaced, tap-friendly buttons */
+  .pmm-bar { min-height: 3.75rem; padding: .5rem .85rem; }
+  .pmm-bar .pmm-burger, .pmm-bar .pmm-series, #pmm-panel a.pmm-item {
+    min-height: 44px !important;
+    padding: .6rem 1.1rem !important;
+    font-size: .92rem !important;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  #pmm-panel { gap: .75rem; padding: .5rem 0 .9rem; margin-top: .35rem; }
+  #pmm-panel a.pmm-item { min-width: 9rem; }
+  .pmm-panel a.mz-sm-row { min-height: 44px; }
+  @media (max-width: 380px) {
+    .pmm-bar .pmm-burger, .pmm-bar .pmm-series, #pmm-panel a.pmm-item {
+      font-size: .85rem !important;
+      padding: .55rem .9rem !important;
+    }
+  }
 `;
 
 export default function PieceMobileMenu({

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ContentPiece } from "@/lib/api";
 import { SERIES, partNumber, piecesFor } from "@/lib/series";
@@ -31,11 +31,25 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
 
   const [sIdx, setSIdx] = useState(0);
   const [active, setActive] = useState(0);
+  const [ready, setReady] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const ticking = useRef(false);
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
   const justDragged = useRef(false);
+
+  // start hidden, jump to the first card with no animation, then fade in
+  useEffect(() => {
+    let r2 = 0;
+    const r1 = requestAnimationFrame(() => {
+      trackRef.current?.scrollTo({ left: 0, behavior: "auto" });
+      r2 = requestAnimationFrame(() => setReady(true));
+    });
+    return () => {
+      cancelAnimationFrame(r1);
+      cancelAnimationFrame(r2);
+    };
+  }, [sIdx, groups.length]);
 
   if (groups.length === 0) return null;
 
@@ -137,7 +151,10 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
   return (
     <section aria-labelledby="series-heading" className="mb-20 sm:mb-28">
       <style>{`
-        .series-track { scrollbar-width: none; }
+        .series-track { scrollbar-width: none; opacity: 0; transition: opacity .5s ease; }
+        .series-track[data-ready="true"] { opacity: 1; }
+        .series-track[data-ready="false"] .series-card { transition: none !important; }
+        @media (prefers-reduced-motion: reduce) { .series-track { opacity: 1; transition: none; } }
         .series-track::-webkit-scrollbar { display: none; }
 
         .series-card {
@@ -275,6 +292,7 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
         <div
           key={series.title}
           ref={trackRef}
+          data-ready={ready}
           onScroll={onScroll}
           onMouseDown={onMouseDown}
           onMouseMove={onMouseMove}
