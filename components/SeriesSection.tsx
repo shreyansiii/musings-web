@@ -155,6 +155,31 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
         .series-card:hover img { filter: grayscale(0) contrast(1); }
         .series-card:hover img { transform: scale(1.06); }
 
+        @media (max-width: 899px) {
+          /* a flick moves exactly one card, never skips */
+          .series-track > .series-card { scroll-snap-stop: always; }
+          .series-card {
+            transition: transform .35s cubic-bezier(.22,.8,.2,1), opacity .35s ease;
+            backface-visibility: hidden;
+          }
+          .series-card img { transition: filter .35s ease; }
+          .series-card:hover img { transform: none; }
+        }
+
+        @media (min-width: 900px) {
+          /* desktop smoothness */
+          .series-card {
+            transition: transform .3s cubic-bezier(.22,.8,.2,1), opacity .3s ease;
+            contain: layout style;
+            backface-visibility: hidden;
+          }
+          .series-card img {
+            transition: filter .35s ease, transform .5s cubic-bezier(.22,.8,.2,1);
+            transform: translateZ(0);
+          }
+          .series-track { scroll-behavior: auto; }
+        }
+
         @keyframes series-fade {
           from { opacity: 0; transform: translateY(6px); }
           to   { opacity: 1; transform: none; }

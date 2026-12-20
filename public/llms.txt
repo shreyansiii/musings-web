@@ -1,0 +1,8 @@
+# Musings by Shreyansi
+
+> Musings by Shreyansi (also searched as "Musings by Shreyansii") is an online magazine of stories, interviews and ideas on fashion, street culture, music, spirituality and sports.
+
+- Home: https://musingsbyshreyansi.vercel.app/
+- About: https://musingsbyshreyansi.vercel.app/about
+- Contact: https://musingsbyshreyansi.vercel.app/contact
+- Sitemap: https://musingsbyshreyansi.vercel.app/sitemap.xml

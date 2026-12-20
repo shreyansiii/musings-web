@@ -48,9 +48,57 @@ const body = Figtree({
   display: "swap",
 });
 
+// musings-seo
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://musingsbyshreyansi.vercel.app";
+const SITE_NAME = "Musings by Shreyansi";
+const SITE_DESC =
+  "Musings by Shreyansi is an online magazine of stories, interviews and ideas on fashion, street culture, music, spirituality and sports.";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE_NAME,
+  alternateName: ["Musings by Shreyansii", "Musings", "Shreyansi Musings"],
+  url: SITE_URL,
+  description: SITE_DESC,
+  inLanguage: "en",
+  publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+};
+
 export const metadata: Metadata = {
-  title: "MUSINGS by Shreyansi",
-  description: "Fashion, street culture, music, spirituality, sports.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_NAME, template: "%s | " + SITE_NAME },
+  description: SITE_DESC,
+  applicationName: SITE_NAME,
+  keywords: [
+    "Musings by Shreyansi",
+    "Musings by Shreyansii",
+    "Shreyansi musings",
+    "Shreyansi",
+    "online magazine",
+    "stories",
+    "interviews",
+    "fashion",
+    "street culture",
+    "music",
+    "spirituality",
+    "sports",
+  ],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    description: SITE_DESC,
+    url: "/",
+    locale: "en_US",
+  },
+  twitter: { card: "summary_large_image", title: SITE_NAME, description: SITE_DESC },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
 };
 
 export default function RootLayout({

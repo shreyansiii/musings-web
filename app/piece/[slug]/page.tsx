@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getContentPieceBySlug, getContentPieces } from "@/lib/api";
 import { genreGradient } from "@/lib/genreColor";
@@ -87,6 +88,21 @@ const pieceStyles = `
     content: none !important;
   }
 
+  /* mobile menu hover fix: green background, black text */
+  header.piece-bar.piece-bar a:is(:hover, :focus-visible, :active),
+  header.piece-bar.piece-bar button:is(:hover, :focus-visible, :active),
+  header.piece-bar.piece-bar a:is(:hover, :focus-visible, :active) *,
+  header.piece-bar.piece-bar button:is(:hover, :focus-visible, :active) * {
+    background-color: var(--mz-green, #00ff00) !important;
+    background-image: none !important;
+    color: #000 !important;
+    -webkit-text-fill-color: #000 !important;
+  }
+  header.piece-bar.piece-bar a:is(:hover, :focus-visible, :active) *,
+  header.piece-bar.piece-bar button:is(:hover, :focus-visible, :active) * {
+    background: transparent !important;
+  }
+
   /* Green Lifestyle and Article chips */
   .piece-chip,
   .piece-chip:hover,
@@ -140,6 +156,37 @@ function SideNav({
       </span>
     </Link>
   );
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const piece = await getContentPieceBySlug(slug).catch(() => null);
+  if (!piece) return { title: "Not found" };
+  const text = (piece.body || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const description = [piece.subtitle, text].filter(Boolean).join(" - ").slice(0, 160);
+  const images = piece.cover_image ? [piece.cover_image] : undefined;
+  return {
+    title: piece.title,
+    description,
+    alternates: { canonical: `/piece/${slug}` },
+    openGraph: {
+      type: "article",
+      title: piece.title,
+      description,
+      url: `/piece/${slug}`,
+      publishedTime: piece.published_at || undefined,
+      images,
+    },
+    twitter: { card: "summary_large_image", title: piece.title, description, images },
+  };
 }
 
 export default async function PiecePage({
@@ -222,6 +269,9 @@ export default async function PiecePage({
           <div className="flex items-center gap-2 sm:gap-3">
             <Link href="/" className="piece-pill">
               &larr; Home
+            </Link>
+            <Link href="/#mz-muses-anchor" className="piece-pill">
+              All Muses
             </Link>
             <div className="piece-bar-series">
               <SeriesMenu

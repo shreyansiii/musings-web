@@ -2,6 +2,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { SeriesPart } from "@/components/SeriesMenu";
@@ -44,6 +45,27 @@ const css = `
   .pmm-panel a.pmm-item { width:100%; justify-content:flex-start; }
   #pmm-panel { width:auto; align-items:flex-start; gap:.45rem; padding:0 0 4px; background:transparent; border:0; box-shadow:none; }
   #pmm-panel a.pmm-item { width:auto; min-width:5.5rem; justify-content:center; padding:.3rem .75rem !important; }
+  /* pmm displace: same press-in effect on every menu button */
+  .pmm-bar .pmm-burger, .pmm-bar .pmm-series, .pmm-panel a.pmm-item {
+    transition: transform .15s ease, box-shadow .15s ease, background .2s ease, color .2s ease;
+  }
+  .pmm-bar .pmm-burger:is(:hover, :focus-visible, :active),
+  .pmm-bar .pmm-series:is(:hover, :focus-visible, :active),
+  .pmm-panel a.pmm-item:is(:hover, :focus-visible, :active) {
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0 0 0 #000 !important;
+  }
+  /* remove the little scrollbar under the menu buttons */
+  #pmm-panel { overflow: visible; max-height: none; }
+  /* dark gradient behind the open menu, so the menu is the highlight */
+  .pmm-scrim {
+    position: fixed; inset: 0; z-index: 40;
+    background: linear-gradient(to bottom, rgba(0,0,0,.7), rgba(0,0,0,.9));
+    animation: pmm-fade .25s ease both;
+  }
+  @keyframes pmm-fade { from { opacity: 0; } to { opacity: 1; } }
+  @media (min-width: 640px) { .pmm-scrim { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .pmm-scrim { animation: none; } }
   .pmm-chev { width:13px; height:13px; transition: transform .2s ease; }
   .pmm-chev[data-open="true"] { transform: rotate(180deg); }
   .pmm-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.25rem; }
@@ -140,9 +162,26 @@ export default function PieceMobileMenu({
       </div>
 
       {open && (
+        <style>{`/* pmm-navdim */
+          @media (max-width: 639px) {
+            header.piece-bar {
+              background: transparent !important;
+              backdrop-filter: none !important;
+              -webkit-backdrop-filter: none !important;
+              border-bottom-color: transparent !important;
+            }
+          }
+        `}</style>
+      )}
+      {open && typeof document !== "undefined" &&
+        createPortal(<div className="pmm-scrim" aria-hidden="true" />, document.body)}
+      {open && (
         <nav id="pmm-panel" className="pmm-panel" aria-label="Site menu">
           <Link href="/" className="pmm-item" onClick={close}>
             <span>&larr; Home</span>
+          </Link>
+          <Link href="/#mz-muses-anchor" className="pmm-item" onClick={close}>
+            <span>All Muses</span>
           </Link>
           <Link href="/about" className="pmm-item" onClick={close}>
             <span>About</span>
