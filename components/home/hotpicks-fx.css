@@ -1,0 +1,73 @@
+/* Hot Picks entrance: one plain fade, nothing else (no circle, no scan, no per-layer animation) */
+.hp3sec, .hp3sec .hp3-sticky, .hp3sec .hp3-panel {
+  clip-path: none !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+.hp3sec .hp3-panel::before { display: none !important; }
+.hp3sec[data-in="false"] .hp3-panel { opacity: 0; }
+.hp3sec[data-in="true"] .hp3-panel { animation: hpfx-fade 0.8s ease both !important; }
+.hp3sec .hp3-world, .hp3sec .hp3-ocean, .hp3sec .hp3-land,
+.hp3sec .hp3-me, .hp3sec .hp3-pin i { animation: none !important; opacity: 1 !important; }
+@keyframes hpfx-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hp3sec .hp3-panel { animation: none !important; opacity: 1 !important; } }
+
+/* hpl loader: shown while hot picks data is loading */
+.hpl { min-height: 80svh; display: flex; align-items: center; justify-content: center; padding: 0 1rem; }
+.hpl-panel {
+  width: 100%; max-width: 64rem; height: min(30rem, 62svh);
+  border-radius: 2rem; background: var(--blue, #0000cd); box-shadow: 4px 4px 0 #000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1.1rem; color: #fff; text-align: center; padding: 1rem;
+}
+.hpl-dot {
+  width: 18px; height: 18px; border-radius: 50%; background: #00ff00;
+  box-shadow: 0 0 0 7px rgba(0, 255, 0, 0.25);
+  animation: hpl-pulse 1.4s ease-in-out infinite;
+}
+.hpl-text { font-size: 0.95rem; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.9; margin: 0; }
+.hpl-bars { display: flex; gap: 6px; }
+.hpl-bars i { width: 30px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.4); animation: hpl-bar 1.2s ease-in-out infinite; }
+.hpl-bars i:nth-child(2) { animation-delay: 0.2s; }
+.hpl-bars i:nth-child(3) { animation-delay: 0.4s; }
+.hpl-slow { font-size: 0.85rem; opacity: 0; margin: 0; animation: hpl-in 0.6s ease 6s forwards; }
+@keyframes hpl-pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.7; } }
+@keyframes hpl-bar { 0%,100% { opacity: 0.25; } 50% { opacity: 1; } }
+@keyframes hpl-in { to { opacity: 0.8; } }
+@media (prefers-reduced-motion: reduce) { .hpl-dot, .hpl-bars i { animation: none; } }
+
+/* hpl world: "Let's take you to THE WORLD" loader text */
+.hpl-small { font-size: 0.95rem; letter-spacing: 0.3em; text-transform: uppercase; opacity: 0.85; margin: 0; animation: hpl-rise 0.8s ease both; }
+.hpl-world { font-size: clamp(2.4rem, 11vw, 5.5rem); line-height: 1; letter-spacing: 0.06em; margin: 0; font-weight: 800; color: #fff; animation: hpl-rise 0.9s ease 0.15s both; }
+@keyframes hpl-rise { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hpl-small, .hpl-world { animation: none; } }
+
+/* hpl letters: THE WORLD drops in letter by letter */
+.hpl-panel { animation: hpl-panel-in 0.7s ease both; }
+.hpl-world { animation: none; }
+.hpl-world span {
+  display: inline-block;
+  animation: hpl-letter 0.7s cubic-bezier(0.2, 0.9, 0.2, 1.25) calc(0.5s + var(--i) * 70ms) both;
+}
+.hpl-small { animation-delay: 0.15s; }
+@keyframes hpl-letter { from { opacity: 0; transform: translate3d(0, -0.5em, 0) scale(0.7); } to { opacity: 1; transform: none; } }
+@keyframes hpl-panel-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hpl-panel, .hpl-world span { animation: none; } }
+
+/* hp3 begin: pulsing dot + "Let's begin" until the camera flies to the first city */
+.hp3-begin {
+  position: absolute; left: calc(100% + 14px); top: 50%;
+  transform: translate3d(0, -50%, 0); white-space: nowrap;
+  color: #fff; font-size: 1.05rem; letter-spacing: 0.18em; text-transform: uppercase; font-style: normal;
+  animation: hp3b-blink 1.6s ease-in-out infinite;
+  transition: opacity 0.5s ease;
+}
+.hp3sec[data-fly="true"] .hp3-begin { opacity: 0 !important; animation: none !important; }
+.hp3sec[data-fly="false"] .hp3-me::after {
+  content: ""; position: absolute; inset: -10px; border-radius: 50%;
+  border: 2px solid rgba(0, 255, 0, 0.8); opacity: 0;
+  animation: hp3b-ripple 1.8s ease-out infinite;
+}
+@keyframes hp3b-blink  { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes hp3b-ripple { 0% { transform: scale(0.8); opacity: 0.9; } 100% { transform: scale(2.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hp3-begin, .hp3sec .hp3-me::after { animation: none !important; } }

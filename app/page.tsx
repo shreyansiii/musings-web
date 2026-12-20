@@ -28,6 +28,7 @@ import type { FallItem } from "@/lib/homeData";
 import TopDrip from "@/components/home/TopDrip";
 import SectionCompass from "@/components/home/SectionCompass";
 import "@/components/home/home.css";
+import "@/components/home/hotpicks-fx.css";
 
 export default function HomePage() {
   const [genres, setGenres] = useState<Genre[]>([]);
