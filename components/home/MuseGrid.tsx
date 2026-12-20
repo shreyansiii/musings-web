@@ -4,6 +4,7 @@ import { memo, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ContentPiece } from "@/lib/api";
 import { genreColor } from "@/lib/genreColor";
+import { actionLabel } from "@/lib/actionLabel";
 
 // The little text in the hover bubble: the piece's excerpt / description if the
 // feed has one, otherwise a short friendly line.
@@ -220,7 +221,7 @@ function MuseGrid({ pieces }: { pieces: ContentPiece[] }) {
                       : ""}
                   </span>
                   <span className="mz-read inline-flex items-center gap-2">
-                    Read <span className="mz-arrow" aria-hidden="true">&rarr;</span>
+                    {actionLabel(piece.content_type)} <span className="mz-arrow" aria-hidden="true">&rarr;</span>
                   </span>
                 </div>
               </div>
