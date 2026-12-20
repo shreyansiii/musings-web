@@ -1,4 +1,4 @@
-﻿
+
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -262,7 +262,7 @@ const RAW: Scene[] = [
   {
     // creativity (pink screen)
     s: 4.4,
-    e: 7.7,
+    e: 6.0, // faster CREATIVITY
     bg: PINK,
     lines: [
       {
@@ -285,7 +285,7 @@ const RAW: Scene[] = [
             cls: "mzk-bar",
             c: WHITE,
             k: "l",
-            at: 0.7,
+            at: 0.3,
           },
         ],
       },
@@ -826,7 +826,7 @@ export default function Splash({
 //   },
 //   {
 //     // creativity (pink screen)
-//     s: 4.4, e: 7.7,
+//     s: 4.4, e: 6.0, // faster CREATIVITY
 //     bg: PINK,
 //     lines: [
 //       {

@@ -5188,3 +5188,6 @@ html { scroll-behavior: auto !important; }
   80%  { opacity: 0.75; }
   100% { opacity: 1; }
 }
+
+/* splash: no diagonal slash through CREATIVITY */
+.mzk-inkw.mzk-ink::after { display: none !important; }

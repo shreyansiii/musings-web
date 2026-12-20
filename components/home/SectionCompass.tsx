@@ -159,7 +159,7 @@ export default function SectionCompass() {
                 </g>
               )}
               <g className="sc-needle" style={{ transform: `rotate(${angle}deg)` }}>
-                <path d="M100 12L109 34L100 29L91 34Z" fill="#00ff00" stroke="#000" strokeWidth="1.5" />
+                <path d="M100 14L108 36L100 31L92 36Z" fill="#00ff00" stroke="#000" strokeWidth="1.5" />
               </g>
             </svg>
             {STOPS.map((s, i) => (
@@ -197,18 +197,19 @@ const css = `
 .sc-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:61;width:56px;height:56px;padding:0;border-radius:0;background:transparent;border:0;touch-action:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.28))}
 .sc-veil{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:48px;touch-action:none;animation:sc-fade .35s ease both}
 .sc-title{color:#fff;font-family:var(--font-display),serif;font-size:34px}
-.sc-dial{position:relative;width:min(66vw,270px);aspect-ratio:1;animation:sc-in .6s cubic-bezier(.2,.9,.3,1.2) both}
+.sc-dial{position:relative;width:min(54vw,250px);aspect-ratio:1;animation:sc-in .6s cubic-bezier(.2,.9,.3,1.2) both}
 .sc-dial svg{display:block;width:100%;height:100%}
 .sc-needle,.sc-ticks{transform-origin:100px 100px}
 .sc-needle{transition:transform .5s cubic-bezier(.34,1.5,.64,1)}
 .sc-stop{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:7px 12px;font-size:14px;color:#fff;background:#000;border:1px solid rgba(255,255,255,.35);border-radius:999px;transition:background .2s,color .2s}
 .sc-stop.on{background:#00ff00;border-color:#00ff00;color:#000}
-.sc-p0{left:50%;top:0}.sc-p1{left:100%;top:50%}.sc-p2{left:50%;top:100%}.sc-p3{left:0;top:50%}
+.sc-p0{left:50%;top:0}.sc-p1{left:100%;top:50%}.sc-p2{left:50%;top:100%}.sc-p3{left:0;top:50%}/*sc-pills-out*/.sc .sc-p0{transform:translate(-50%,-100%)}.sc .sc-p1{transform:translate(2px,-50%)}.sc .sc-p2{transform:translate(-50%,0)}.sc .sc-p3{transform:translate(calc(-100% - 2px),-50%)}.sc .sc-stop{padding:5px 10px;font-size:15px}
 .sc-hint{color:rgba(255,255,255,.6);font-size:13px}
 .sc .sc-stop{font-family:var(--font-display),system-ui,sans-serif;font-size:16px;background:#fff;color:#000;border:1.5px solid #000;box-shadow:2px 2px 0 #00ff00;animation:sc-fade .4s ease .25s both}
 .sc .sc-stop.on{background:#00ff00;box-shadow:2px 2px 0 #e0359c}
 .sc-ink{stroke-dasharray:640;animation:sc-ink 1.1s ease both}
 .sc-art{animation:sc-fade .8s ease .3s both}
+/*sc-gap*/.sc .sc-stop.sc-p0{transform:translate(-50%,calc(-100% - 10px))}.sc .sc-stop.sc-p1{transform:translate(10px,-50%)}.sc .sc-stop.sc-p2{transform:translate(-50%,10px)}.sc .sc-stop.sc-p3{transform:translate(calc(-100% - 10px),-50%)}
 @keyframes sc-ink{from{stroke-dashoffset:640}}
 @keyframes sc-fade{from{opacity:0}}
 @keyframes sc-in{from{opacity:0;transform:scale(.6) rotate(-120deg)}}

@@ -37,6 +37,7 @@ const ZOOM = 2.2;
 const MAP_W = (100 * 360) / LAT_SPAN; // map width in container-height units
 const STICKY_TOP = 104;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+const stopAt = (i: number, n: number) => (i <= 0 ? 0 : i >= n - 1 ? 1 : (i + 0.5) / n);
 
 function locate(place: string, i: number, n: number, lat?: number | null, lon?: number | null) {
   if (lat != null && lon != null) {
@@ -214,7 +215,7 @@ export default function HotPicks({ pieces }: { pieces: ContentPiece[] }) {
       const rect = sec.getBoundingClientRect();
       const scrollable = rect.height - st.offsetHeight;
       window.scrollTo({
-        top: window.scrollY + rect.top - STICKY_TOP + ((idxRef.current + dir + 0.5) / n) * scrollable,
+        top: window.scrollY + rect.top - STICKY_TOP + stopAt(idxRef.current + dir, n) * scrollable,
         behavior: "smooth",
       });
       return true;
@@ -253,7 +254,7 @@ export default function HotPicks({ pieces }: { pieces: ContentPiece[] }) {
     const rect = sec.getBoundingClientRect();
     const scrollable = rect.height - st.offsetHeight;
     window.scrollTo({
-      top: window.scrollY + rect.top - STICKY_TOP + ((i + 0.5) / n) * scrollable,
+      top: window.scrollY + rect.top - STICKY_TOP + stopAt(i, n) * scrollable,
       behavior: "smooth",
     });
   };

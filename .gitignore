@@ -10,3 +10,7 @@
 
 *.bak*
 *backup*
+
+*.bak*
+*backup*
+*.old*
