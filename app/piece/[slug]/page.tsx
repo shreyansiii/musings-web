@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getContentPieceBySlug, getContentPieces } from "@/lib/api";
 import { genreGradient } from "@/lib/genreColor";
-import { piecesFor, seriesOf } from "@/lib/series";
+import { getSeries, seriesForSlug } from "@/lib/seriesApi";
 import SeriesMenu, { SeriesPart } from "@/components/SeriesMenu";
 import { notFound } from "next/navigation";
 import PieceBody from "@/components/PieceBody";
@@ -236,19 +236,16 @@ export default async function PiecePage({
   // If this article belongs to one of your series, collect every article of
   // that series for the "Explore this series" dropdown.
   let seriesParts: SeriesPart[] = [];
-  const series = seriesOf(piece);
-  if (series) {
-    try {
-      const all = await getContentPieces();
-      seriesParts = piecesFor(series, all).map((p) => ({
-        id: p.id,
-        slug: p.slug,
-        title: p.title,
-        subtitle: p.subtitle,
-      }));
-    } catch {
-      seriesParts = [];
-    }
+  try {
+    const series = seriesForSlug(await getSeries(), piece.slug);
+    seriesParts = (series?.pieces ?? []).map((p) => ({
+      id: p.id,
+      slug: p.slug,
+      title: p.title,
+      subtitle: p.subtitle,
+    }));
+  } catch {
+    seriesParts = [];
   }
 
   return (

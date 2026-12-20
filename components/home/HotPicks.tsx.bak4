@@ -81,6 +81,8 @@ export default function HotPicks({ pieces }: { pieces: ContentPiece[] }) {
   const [idx, setIdx] = useState(0);
   const [inView, setInView] = useState(false);
   const [flown, setFlown] = useState(false);
+  const flownRef = useRef(false);
+  const idxRef = useRef(0);
 
   // entrance plays once, when the section first scrolls into view
   useEffect(() => {
@@ -106,8 +108,12 @@ export default function HotPicks({ pieces }: { pieces: ContentPiece[] }) {
   // after the world has swept in, the camera flies down to the first place
   useEffect(() => {
     if (!inView) return;
-    const t = setTimeout(() => setFlown(true), 2600);
-    return () => clearTimeout(t);
+    const t = setTimeout(() => setFlown(true), 2200);
+    const t2 = setTimeout(() => {
+      flownRef.current = true;
+      window.dispatchEvent(new Event("scroll"));
+    }, 4000);
+    return () => { clearTimeout(t); clearTimeout(t2); };
   }, [inView]);
 
   useEffect(() => {
@@ -121,7 +127,7 @@ export default function HotPicks({ pieces }: { pieces: ContentPiece[] }) {
       const rect = sec.getBoundingClientRect();
       const scrollable = Math.max(1, rect.height - st.offsetHeight);
       const progress = clamp((STICKY_TOP - rect.top) / scrollable, 0, 0.9999);
-      setIdx(Math.floor(progress * n));
+      const ni = flownRef.current ? Math.floor(progress * n) : 0; idxRef.current = ni; setIdx(ni);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -133,6 +139,60 @@ export default function HotPicks({ pieces }: { pieces: ContentPiece[] }) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (raf) cancelAnimationFrame(raf);
+    };
+  }, [n]);
+
+  // one wheel notch or one swipe moves exactly one city while the map is pinned
+  useEffect(() => {
+    const st = stickyRef.current;
+    if (!st || !n) return;
+    let lock = 0;
+    let y0 = 0;
+    const pinned = () => {
+      const sec = sectionRef.current;
+      if (!sec) return false;
+      const r = sec.getBoundingClientRect();
+      return r.top <= STICKY_TOP + 4 && r.bottom >= st.offsetHeight + STICKY_TOP - 4;
+    };
+    const canGo = (dir: number) => {
+      const next = idxRef.current + dir;
+      return pinned() && next >= 0 && next < n;
+    };
+    const go = (dir: number) => {
+      if (!canGo(dir)) return false;
+      if (!flownRef.current || Date.now() < lock) return true;
+      lock = Date.now() + 1100;
+      const sec = sectionRef.current!;
+      const rect = sec.getBoundingClientRect();
+      const scrollable = rect.height - st.offsetHeight;
+      window.scrollTo({
+        top: window.scrollY + rect.top - STICKY_TOP + ((idxRef.current + dir + 0.5) / n) * scrollable,
+        behavior: "smooth",
+      });
+      return true;
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < 4) return;
+      if (go(e.deltaY > 0 ? 1 : -1)) e.preventDefault();
+    };
+    const onStart = (e: TouchEvent) => { y0 = e.touches[0].clientY; };
+    const onMove = (e: TouchEvent) => {
+      const dy = y0 - e.touches[0].clientY;
+      if (Math.abs(dy) > 6 && canGo(dy > 0 ? 1 : -1) && e.cancelable) e.preventDefault();
+    };
+    const onEnd = (e: TouchEvent) => {
+      const dy = y0 - e.changedTouches[0].clientY;
+      if (Math.abs(dy) > 40) go(dy > 0 ? 1 : -1);
+    };
+    st.addEventListener("wheel", onWheel, { passive: false });
+    st.addEventListener("touchstart", onStart, { passive: true });
+    st.addEventListener("touchmove", onMove, { passive: false });
+    st.addEventListener("touchend", onEnd, { passive: true });
+    return () => {
+      st.removeEventListener("wheel", onWheel);
+      st.removeEventListener("touchstart", onStart);
+      st.removeEventListener("touchmove", onMove);
+      st.removeEventListener("touchend", onEnd);
     };
   }, [n]);
 
@@ -178,8 +238,8 @@ export default function HotPicks({ pieces }: { pieces: ContentPiece[] }) {
         <div className="mz-hot-rule" />
       </div>
 
-      <div ref={sectionRef} style={{ height: `calc(100vh + ${n * 70}vh)` }}>
-        <div ref={stickyRef} className="hp3-sticky">
+      <div ref={sectionRef} style={{ height: `calc(100svh + ${n * 70}svh)` }}>
+        <div ref={stickyRef} id="map-section" className="hp3-sticky">
           <div className="hp3-panel">
             <span className="hp3-glow hp3-glow-a" aria-hidden="true" />
             <span className="hp3-glow hp3-glow-b" aria-hidden="true" />
@@ -284,6 +344,7 @@ export default function HotPicks({ pieces }: { pieces: ContentPiece[] }) {
                     <Link href={href} className="hp3-title" tabIndex={on ? 0 : -1}>
                       {title}
                     </Link>
+                    {pick.note && <p className="hp3-note font-display">{pick.note}</p>}
                     {first.excerpt && <p className="hp3-excerpt">{first.excerpt}</p>}
 
                     <div className="hp3-links">

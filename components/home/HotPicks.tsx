@@ -3,7 +3,8 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { ContentPiece } from "@/lib/api";
-import { HOT_PICKS, HotPick } from "@/lib/hotPicks";
+import { HOT_PICKS } from "@/lib/hotPicks";
+import { getHotPicks, getSeries } from "@/lib/seriesApi";
 import { partName, pieceText, seriesOf, shortName, sortParts } from "@/lib/seriesLinks";
 import { LAND_DOTS, OCEAN_DOTS, LAT_TOP, LAT_SPAN } from "./worldDots";
 
@@ -62,17 +63,57 @@ function arc(a: { x: number; y: number }, b: { x: number; y: number }) {
   return `M${a.x * 100},${a.y * 100} Q${mx},${my - lift} ${b.x * 100},${b.y * 100}`;
 }
 
-type Card = { key: string; pick: HotPick; parts: ContentPiece[]; title: string };
+type PickInfo = { brand?: string; place: string; title?: string; note?: string };
+type Card = { key: string; pick: PickInfo; parts: ContentPiece[]; title: string };
 
 export default function HotPicks({ pieces }: { pieces: ContentPiece[] }) {
-  const cards: Card[] = [];
-  HOT_PICKS.forEach((h, i) => {
-    const parts = sortParts(pieces.filter((p) => h.match.test(pieceText(p))));
-    if (!parts.length) return;
-    const info = seriesOf(parts[0]);
-    const title = h.title ?? (parts.length > 1 && info ? shortName(info.name) : parts[0].title);
-    cards.push({ key: String(i), pick: h, parts, title });
-  });
+  const [apiCards, setApiCards] = useState<Card[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let off = false;
+    Promise.all([getHotPicks(), getSeries()])
+      .then(([picks, series]) => {
+        if (off) return;
+        const out: Card[] = [];
+        picks.forEach((h) => {
+          const place = [h.city, h.country].filter(Boolean).join(", ");
+          let parts: ContentPiece[] = [];
+          let title = "";
+          if (h.kind === "series" && h.series) {
+            const full = series.find((s) => s.slug === h.series!.slug);
+            parts = full?.pieces ?? [];
+            title = h.series.name;
+          } else if (h.piece) {
+            parts = [h.piece];
+            title = h.piece.title;
+          }
+          if (!parts.length) return;
+          out.push({
+            key: String(h.id),
+            pick: { place, brand: h.brand || undefined, note: h.note || undefined, title },
+            parts,
+            title,
+          });
+        });
+        setApiCards(out);
+      })
+      .catch(() => { if (!off) setFailed(true); });
+    return () => { off = true; };
+  }, []);
+
+  // old hardcoded list, used only if the API cannot be reached
+  const legacy: Card[] = [];
+  if (failed) {
+    HOT_PICKS.forEach((h, i) => {
+      const parts = sortParts(pieces.filter((p) => h.match.test(pieceText(p))));
+      if (!parts.length) return;
+      const info = seriesOf(parts[0]);
+      const title = h.title ?? (parts.length > 1 && info ? shortName(info.name) : parts[0].title);
+      legacy.push({ key: String(i), pick: h, parts, title });
+    });
+  }
+  const cards: Card[] = apiCards ?? legacy;
 
   const n = cards.length;
   const wrapRef = useRef<HTMLElement>(null);
