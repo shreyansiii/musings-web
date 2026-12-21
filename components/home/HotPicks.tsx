@@ -157,11 +157,11 @@ export default function HotPicks({ pieces }: { pieces: ContentPiece[] }) {
   // after the world has swept in, the camera flies down to the first place
   useEffect(() => {
     if (!inView) return;
-    const t = setTimeout(() => setFlown(true), 2200);
+    const t = setTimeout(() => setFlown(true), 1500);
     const t2 = setTimeout(() => {
       flownRef.current = true;
       window.dispatchEvent(new Event("scroll"));
-    }, 4000);
+    }, 2300);
     return () => { clearTimeout(t); clearTimeout(t2); };
   }, [inView]);
 
@@ -209,8 +209,9 @@ export default function HotPicks({ pieces }: { pieces: ContentPiece[] }) {
     };
     const go = (dir: number) => {
       if (!canGo(dir)) return false;
-      if (!flownRef.current || Date.now() < lock) return true;
-      lock = Date.now() + 1100;
+      if (!flownRef.current) { flownRef.current = true; setFlown(true); lock = Date.now() + 750; return true; }
+      if (Date.now() < lock) return true;
+      lock = Date.now() + 750;
       const sec = sectionRef.current!;
       const rect = sec.getBoundingClientRect();
       const scrollable = rect.height - st.offsetHeight;
