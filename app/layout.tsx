@@ -67,7 +67,7 @@ const jsonLd = {
   publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
 };
 
-export const viewport: Viewport = { themeColor: "#7c3aed" };
+export const viewport: Viewport = { themeColor: "#0000cd" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
