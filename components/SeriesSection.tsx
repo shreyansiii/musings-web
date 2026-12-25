@@ -4,7 +4,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { actionLabel } from "@/lib/actionLabel";
 import { ContentPiece } from "@/lib/api";
-import { SERIES, partNumber, piecesFor } from "@/lib/series";
+import { SERIES, piecesFor } from "@/lib/series";
+import { getSeries, colorFor } from "@/lib/seriesApi";
+import "@/components/series-fx.css";
+
+type Group = { series: { title: string; blurb: string; color: string }; items: ContentPiece[] };
 
 // ---------------------------------------------------------------------------
 // Series carousel.
@@ -22,18 +26,50 @@ import { SERIES, partNumber, piecesFor } from "@/lib/series";
 const CARD_W = "var(--sw)";
 
 export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
-  const groups = useMemo(
+  const [apiGroups, setApiGroups] = useState<Group[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let off = false;
+    getSeries()
+      .then((list) => {
+        if (off) return;
+        setApiGroups(
+          list
+            .map((s, i) => ({
+              series: { title: s.name, blurb: s.description, color: colorFor(i) },
+              items: s.pieces,
+            }))
+            
+        );
+      })
+      .catch(() => {
+        if (!off) setFailed(true);
+      });
+    return () => {
+      off = true;
+    };
+  }, []);
+
+  const legacyGroups: Group[] = useMemo(
     () =>
-      SERIES.map((s) => ({ series: s, items: piecesFor(s, pieces) })).filter(
-        (g) => g.items.length > 0
-      ),
-    [pieces]
+      failed
+        ? SERIES.map((s) => ({ series: s, items: piecesFor(s, pieces) })).filter(
+            (g) => g.items.length > 0
+          )
+        : [],
+    [pieces, failed]
   );
+
+  const groups: Group[] = apiGroups ?? legacyGroups;
 
   const [sIdx, setSIdx] = useState(0);
   const [active, setActive] = useState(0);
   const [ready, setReady] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const LIMIT = 3;
+  const [showAll, setShowAll] = useState(false);
+  const expanded = showAll || sIdx >= LIMIT;
   const trackRef = useRef<HTMLDivElement>(null);
   const ticking = useRef(false);
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
@@ -245,17 +281,41 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
         aria-label="Series" id="series-list" data-open={pickerOpen}
         className="series-picker flex flex-wrap justify-center gap-x-8 gap-y-2 mt-8 mb-6"
       >
-        {groups.map((g, i) => (
+        {groups.length > LIMIT && (
+          <button
+            type="button"
+            role="button"
+            className="mz-tab series-more"
+            aria-expanded={expanded} aria-label={expanded ? "Show fewer series" : "Show all series"}
+            onClick={() => {
+              if (expanded) {
+                setShowAll(false);
+                if (sIdx >= LIMIT) pickSeries(0);
+              } else {
+                setShowAll(true);
+              }
+            }}
+          >
+            <span>{expanded ? "Less" : `+${groups.length - LIMIT}`}</span>
+            <svg className="series-more-chev" width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M2 5l5 5 5-5" />
+            </svg>
+          </button>
+        )}
+        {groups
+          .map((g, i) => ({ g, i }))
+          .filter(({ i }) => i < LIMIT || expanded)
+          .map(({ g, i }) => (
           <button
             key={g.series.title}
             role="tab"
             aria-selected={i === sIdx}
             onClick={() => pickSeries(i)}
-            className="mz-tab"
+            className={"mz-tab" + (i >= LIMIT ? " series-extra" : "")} style={{ ["--k" as string]: i - LIMIT } as React.CSSProperties}
           >
             <span className="mz-tab-no">{String(i + 1).padStart(2, "0")}</span>
             <span>{g.series.title}</span>
-            <span className="mz-tab-count">{g.items.length}</span>
+            <span className={"mz-tab-count" + (g.items.length === 0 ? " series-soon-badge" : "")}>{g.items.length || "Soon"}</span>
           </button>
         ))}
       </div>
@@ -269,7 +329,8 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
       </p>
 
       {/* the carousel */}
-      <div className="relative series-wrap" data-many={count > 2}>
+      {count === 0 && (<div className="series-soon" role="status"><span className="series-soon-dot" aria-hidden="true" /><p className="series-soon-title font-block">COMING SOON</p><p className="series-soon-sub font-slab">Guess good stories take their time?</p></div>)}
+      <div className="relative series-wrap" data-many={count > 2} data-empty={count === 0}>
 <button
           onClick={() => goTo(active - 1)}
           
@@ -326,8 +387,7 @@ export default function SeriesSection({ pieces }: { pieces: ContentPiece[] }) {
         >
           {items.map((piece, i) => {
             const on = i === active;
-            const n = partNumber(piece.subtitle);
-            const no = String(n < 999 ? n : i + 1).padStart(2, "0");
+            const no = String(i + 1).padStart(2, "0");
             return (
               <Link
                 key={piece.id}
